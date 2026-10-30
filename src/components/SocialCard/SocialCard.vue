@@ -15,7 +15,7 @@ import vsco from "../../assets/social-assets/vsco.png";
     <div class="social-grid-inner">
       <!--Youtube-->
       <a
-        href="https://www.youtube.com/@por_naur"
+        href=""
         target="_blank"
         class="social-item"
       >
@@ -58,7 +58,7 @@ import vsco from "../../assets/social-assets/vsco.png";
 
       <!--Mail-->
       <a
-        href="https://vsco.co/bynaur/gallery"
+        href=""
         target="_blank"
         class="social-item"
       >
