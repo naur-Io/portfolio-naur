@@ -8,7 +8,7 @@ describe('LanguageToggle.vue Component', () => {
     i18n.global.locale.value = 'pt-BR'
   })
 
-  it('renders language toggle buttons', () => {
+  it('renders language toggle buttons without icons or flag emojis', () => {
     const wrapper = mount(LanguageToggle, {
       global: {
         plugins: [i18n]
@@ -17,6 +17,9 @@ describe('LanguageToggle.vue Component', () => {
 
     expect(wrapper.text()).toContain('EN')
     expect(wrapper.text()).toContain('PT-BR')
+    expect(wrapper.findAll('svg')).toHaveLength(0)
+    expect(wrapper.text()).not.toContain('🇺🇸')
+    expect(wrapper.text()).not.toContain('🇧🇷')
   })
 
   it('highlights active PT-BR locale button by default', () => {

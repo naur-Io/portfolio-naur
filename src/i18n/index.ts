@@ -3,10 +3,10 @@ import { createI18n } from 'vue-i18n'
 export const messages = {
   en: {
     intro: {
-      role: 'Software Engineer',
+      role: 'Software Engineer & AI',
       title: "Hi, I'm Naur",
       location: 'Recife - Brasil',
-      description: 'Software engineer, Photography and Audio-Visual Storytelling'
+      description: 'Software Engineering, Applied AI, Photography and Audiovisual Storytelling'
     },
     about: {
       title: 'About',
@@ -17,24 +17,38 @@ export const messages = {
       en: 'EN',
       pt: 'PT-BR'
     },
+    theme: {
+      label: 'Theme',
+      dark: 'Dark',
+      light: 'Light',
+      switchToDark: 'Switch to dark theme',
+      switchToLight: 'Switch to light theme'
+    },
+    badge: {
+      new: 'New',
+      updated: 'Updated'
+    },
+    social: {
+      temporarilyDisabled: 'Temporarily unavailable'
+    },
     projects: {
       contentCreator: 'Content Creator',
-      blogs: 'Blogs',
+      blogs: 'Blogs & Studies',
       visualPortfolio: 'Visual Portfolio'
     },
     recentProjects: {
       title: 'Recent Projects',
-      subtitle: 'See some of my most recent works'
+      subtitle: 'Explore systems, R&D tools and interactive apps'
     },
     stack: {
-      title: 'Tech Stack'
+      title: 'Work Stack'
     },
     contact: {
       title: 'Do you have any projects in mind?',
       subtitle: "Let's create something.",
       emailCopied: 'Email copied to clipboard!',
       copyFailed: 'Failed to copy email',
-      anyIdeas: 'Any ideas in mind ?',
+      anyIdeas: 'Any ideas in mind?',
       contactMe: 'Contact Me',
       emailCopiedShort: 'Email copied!',
       copyFailedShort: 'Failed to copy'
@@ -48,36 +62,60 @@ export const messages = {
       emailPlaceholder: 'Your email address',
       subscribe: 'Subscribe',
       subscribing: 'Subscribing...',
-      successMsg: '🎉 Thank you! Check your email to confirm.',
+      successMsg: 'Thank you! Check your email to confirm.',
       invalidMsg: 'Please enter a valid email address.'
     },
     aboutMe: {
       title: 'Life is movement',
       labelAbout: 'ABOUT ME',
       labelCurrent: 'WHAT I CURRENTLY DO',
-      companyExperience: 'Company Experience',
+      companyExperience: 'Professional & Academic Trajectory',
+      certificationsTitle: 'Certifications & Research',
       whatIDoBest: 'WHAT I DO BEST',
       stackUse: 'Stack I use',
       at: 'at'
     },
     resourceModal: {
       title: 'Projects',
-      subtitle: 'Recently Developed Websites and Systems',
+      subtitle: 'Recently Developed Systems, R&D Automation and Web Apps',
       learnMore: 'Learn More'
     },
     resourcePage: {
-      seeGithub: 'See in Github',
+      seeGithub: 'See in GitHub',
       liveDeploy: 'Live Deploy',
       description: 'Description',
-      features: 'Features'
+      features: 'Highlights & Architecture'
+    },
+    blogsModal: {
+      obsidianSection: 'Technical Study Notes',
+      devtoSection: 'Published Articles (Dev.to)',
+      readNote: 'Read study note',
+      readArticle: 'Read article',
+      backToList: 'Back to studies & articles',
+      loading: 'Loading articles...',
+      error: 'Unable to load external articles right now.'
+    },
+    projectDetail: {
+      company: 'COMPANY',
+      role: 'MY ROLE',
+      tools: 'TOOLS',
+      timeline: 'TIMELINE',
+      description: 'DESCRIPTION',
+      context: 'CONTEXT',
+      thumbPortfolio: 'Thumbnail Portfolio'
+    },
+    visualGallery: {
+      recentShoots: 'Recent Shoots',
+      viewFullscreen: 'View Fullscreen',
+      viewProject: 'View Project'
     }
   },
   'pt-BR': {
     intro: {
-      role: 'Engenheiro de Software',
+      role: 'Engenheiro de Software & IA',
       title: 'Olá, eu sou o Naur',
       location: 'Recife - Brasil',
-      description: 'Engenheiro de software, Fotografia e Narrativa Audiovisual'
+      description: 'Engenharia de Software, IA Aplicada, Fotografia e Narrativa Audiovisual'
     },
     about: {
       title: 'Sobre',
@@ -88,14 +126,28 @@ export const messages = {
       en: 'EN',
       pt: 'PT-BR'
     },
+    theme: {
+      label: 'Tema',
+      dark: 'Escuro',
+      light: 'Claro',
+      switchToDark: 'Ativar tema escuro',
+      switchToLight: 'Ativar tema claro'
+    },
+    badge: {
+      new: 'Novo',
+      updated: 'Atualizado'
+    },
+    social: {
+      temporarilyDisabled: 'Temporariamente indisponível'
+    },
     projects: {
       contentCreator: 'Criador de Conteúdo',
-      blogs: 'Blogs',
+      blogs: 'Blogs & Estudos',
       visualPortfolio: 'Portfólio Visual'
     },
     recentProjects: {
       title: 'Projetos Recentes',
-      subtitle: 'Veja alguns dos meus trabalhos mais recentes'
+      subtitle: 'Veja sistemas, automações de P&D e aplicações recentes'
     },
     stack: {
       title: 'Tecnologias'
@@ -118,29 +170,53 @@ export const messages = {
       description: 'Conteúdos e insights enviados diretamente para o seu e-mail',
       emailPlaceholder: 'Seu endereço de e-mail',
       subscribe: 'Inscrever-se',
-      subscribing: 'Insccrevendo-se...',
-      successMsg: '🎉 Obrigado! Verifique seu e-mail para confirmar.',
+      subscribing: 'Inscrevendo-se...',
+      successMsg: 'Obrigado! Verifique seu e-mail para confirmar.',
       invalidMsg: 'Por favor, insira um endereço de e-mail válido.'
     },
     aboutMe: {
       title: 'A vida é movimento',
       labelAbout: 'SOBRE MIM',
       labelCurrent: 'O QUE FAÇO ATUALMENTE',
-      companyExperience: 'Experiência Profissional',
+      companyExperience: 'Trajetória Profissional & Acadêmica',
+      certificationsTitle: 'Certificações & Pesquisa',
       whatIDoBest: 'O QUE FAÇO DE MELHOR',
       stackUse: 'Tecnologias que utilizo',
       at: 'na'
     },
     resourceModal: {
       title: 'Projetos',
-      subtitle: 'Sistemas e Websites Desenvolvidos Recentemente',
+      subtitle: 'Sistemas, Automações de P&D e Aplicações Desenvolvidas Recentemente',
       learnMore: 'Saiba Mais'
     },
     resourcePage: {
       seeGithub: 'Ver no GitHub',
       liveDeploy: 'Acessar Projeto',
       description: 'Descrição',
-      features: 'Recursos'
+      features: 'Destaques & Arquitetura'
+    },
+    blogsModal: {
+      obsidianSection: 'Notas de Estudo Técnico',
+      devtoSection: 'Artigos Publicados (Dev.to)',
+      readNote: 'Ler nota de estudo',
+      readArticle: 'Ler artigo',
+      backToList: 'Voltar para estudos e artigos',
+      loading: 'Carregando artigos...',
+      error: 'Não foi possível carregar os artigos externos no momento.'
+    },
+    projectDetail: {
+      company: 'EMPRESA',
+      role: 'MEU PAPEL',
+      tools: 'FERRAMENTAS',
+      timeline: 'PERÍODO',
+      description: 'DESCRIÇÃO',
+      context: 'CONTEXTO',
+      thumbPortfolio: 'Portfólio de Thumbnails'
+    },
+    visualGallery: {
+      recentShoots: 'Ensaios Recentes',
+      viewFullscreen: 'Ver em Tela Cheia',
+      viewProject: 'Ver Projeto'
     }
   }
 }

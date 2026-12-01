@@ -9,79 +9,53 @@ const setLanguage = (lang: 'en' | 'pt-BR') => {
 </script>
 
 <template>
-  <div class="language-toggle-card">
-    <div class="toggle-header">
-      <svg
-        width="18"
-        height="18"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        class="globe-icon"
-      >
-        <circle cx="12" cy="12" r="10"></circle>
-        <line x1="2" y1="12" x2="22" y2="12"></line>
-        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-      </svg>
-      <span class="toggle-title">{{ t('language.label') }}</span>
-    </div>
+  <div class="language-toggle-group">
+    <span class="toggle-title">{{ t('language.label') }}</span>
 
-    <div class="toggle-buttons">
+    <div class="toggle-buttons" role="group" :aria-label="t('language.label')">
       <button
         type="button"
         class="lang-btn"
         :class="{ active: locale === 'en' }"
-        @click="setLanguage('en')"
+        :aria-pressed="locale === 'en'"
         aria-label="Switch language to English"
+        @click="setLanguage('en')"
       >
-        🇺🇸 EN
+        {{ t('language.en') }}
       </button>
       <button
         type="button"
         class="lang-btn"
         :class="{ active: locale === 'pt-BR' }"
-        @click="setLanguage('pt-BR')"
+        :aria-pressed="locale === 'pt-BR'"
         aria-label="Switch language to Portuguese"
+        @click="setLanguage('pt-BR')"
       >
-        🇧🇷 PT-BR
+        {{ t('language.pt') }}
       </button>
     </div>
   </div>
 </template>
 
 <style scoped>
-.language-toggle-card {
-  width: 100%;
-  height: 100%;
+.language-toggle-group {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 12px;
-  box-sizing: border-box;
+  gap: 6px;
+  width: 100%;
 }
 
-.toggle-header {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: #8a949e;
-  font-size: var(--font-size-body-xs, 14px);
+.toggle-title {
+  color: var(--text-muted);
+  font-size: var(--font-size-body-micro, 12px);
   font-weight: 500;
 }
 
-.globe-icon {
-  color: #666;
-}
-
 .toggle-buttons {
-  display: flex;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid #333;
+  display: inline-flex;
+  background: var(--bg-pill);
+  border: 1px solid var(--border-card);
   border-radius: 20px;
   padding: 3px;
   gap: 4px;
@@ -89,27 +63,27 @@ const setLanguage = (lang: 'en' | 'pt-BR') => {
 
 .lang-btn {
   background: transparent;
-  border: none;
-  color: #888;
-  font-size: var(--font-size-body-micro, 12px);
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  font-size: 11px;
   font-weight: 600;
-  padding: 6px 14px;
+  padding: 5px 13px;
   border-radius: 16px;
   cursor: pointer;
-  transition: all 0.3s ease;
-  display: flex;
+  transition: all 0.25s ease;
+  display: inline-flex;
   align-items: center;
-  gap: 4px;
+  justify-content: center;
 }
 
 .lang-btn:hover {
-  color: #fff;
+  color: var(--text-primary);
 }
 
 .lang-btn.active {
-  background: #ffffff1f;
-  color: #fff;
-  border: 1px solid #555;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  background: var(--bg-pill-active);
+  color: var(--text-primary);
+  border-color: var(--border-active);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
 }
 </style>

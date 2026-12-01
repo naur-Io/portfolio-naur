@@ -1,14 +1,237 @@
 @import "tailwindcss";
 
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
 
-:root {
-  /* 🎨 color theme_Screenshot Capture - 2025-09-23 - 19-44-14 */
-  --color-primary: #f28705; /* Laranja vibrante */
-  --color-dark: #262019; /* Marrom quase preto */
-  --color-medium: #594d3e; /* Marrom médio */
-  --color-light: #f2f2f2; /* Branco suave */
-  --color-gray: #a6a6a6; /* Cinza neutro */
+  /* Identidade base Naur / StudioNaur */
+  --color-primary: #f28705;
+  --color-dark: #262019;
+  --color-medium: #594d3e;
+  --color-light: #f2f2f2;
+  --color-gray: #a6a6a6;
+
+  /* Tokens semânticos — Tema Escuro (Padrão StudioNaur) */
+  --bg-page: #090909;
+  --bg-wrapper: #090909;
+  --bg-card: #141414;
+  --bg-card-hover: #1c1c1c;
+  --bg-elevated: #111111;
+  --bg-elevated-subtle: #1a1a1a;
+  --bg-subtle: rgba(255, 255, 255, 0.04);
+  --bg-pill: rgba(255, 255, 255, 0.05);
+  --bg-pill-active: rgba(255, 255, 255, 0.14);
+
+  --border-subtle: #242424;
+  --border-card: #333333;
+  --border-hover: #4d4d4d;
+  --border-active: #666666;
+
+  --text-primary: #f2f2f2;
+  --text-secondary: #b5bcc4;
+  --text-muted: #949ba3;
+
+  --accent: #f28705;
+  --accent-soft: rgba(242, 135, 5, 0.14);
+  --accent-border: rgba(242, 135, 5, 0.38);
+  --accent-text: #ffb347;
+
+  --btn-solid-bg: #f2f2f2;
+  --btn-solid-text: #090909;
+  --btn-solid-hover: #dcdcdc;
+
+  --social-bg: #181818;
+  --social-bg-hover: #242424;
+  --social-disabled-bg: #121212;
+  --social-disabled-border: #272727;
+  --disabled-gif-filter: grayscale(100%) brightness(0.5);
+  --disabled-vsco-filter: invert(1) grayscale(100%) brightness(0.5);
+  --disabled-icon-opacity: 0.62;
+
+  --modal-backdrop: rgba(0, 0, 0, 0.85);
+  --shadow-soft: 0 8px 24px rgba(0, 0, 0, 0.35);
+
+  --noise-opacity: 0.085;
+  --noise-blend: normal;
+
+  /* Escala Tipográfica */
+  --font-size-title-xl: 42px;
+  --font-size-title-lg: 32px;
+  --font-size-title-md: 24px;
+  --font-size-title-sm: 20px;
+  --font-size-title-xs: 18px;
+
+  --font-size-body-lg: 18px;
+  --font-size-body-md: 16px;
+  --font-size-body-sm: 15px;
+  --font-size-body-xs: 14px;
+  --font-size-body-xxs: 13px;
+  --font-size-body-micro: 12px;
+  --font-size-body-nano: 11px;
+
+  --font-weight-bold: 700;
+  --font-weight-semibold: 600;
+  --font-weight-medium: 500;
+  --font-weight-regular: 400;
+
+  --line-height-tight: 1.2;
+  --line-height-normal: 1.5;
+  --line-height-relaxed: 1.6;
+  --line-height-loose: 1.8;
 }
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Tokens semânticos — Tema Claro (Papel Analógico / Pedra Quente StudioNaur) */
+  --bg-page: #edeae4;
+  --bg-wrapper: #edeae4;
+  --bg-card: #faf8f5;
+  --bg-card-hover: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-elevated-subtle: #f1eee8;
+  --bg-subtle: rgba(38, 32, 25, 0.045);
+  --bg-pill: rgba(38, 32, 25, 0.06);
+  --bg-pill-active: #ffffff;
+
+  --border-subtle: #dfdacf;
+  --border-card: #cfc9be;
+  --border-hover: #a59d90;
+  --border-active: #7d7569;
+
+  --text-primary: #1a1613;
+  --text-secondary: #453e36;
+  --text-muted: #635a50;
+
+  --accent: #f28705;
+  --accent-soft: rgba(242, 135, 5, 0.13);
+  --accent-border: rgba(184, 96, 0, 0.36);
+  --accent-text: #944a00;
+
+  --btn-solid-bg: #1a1613;
+  --btn-solid-text: #faf8f5;
+  --btn-solid-hover: #302923;
+
+  --social-bg: #faf8f5;
+  --social-bg-hover: #ffffff;
+  --social-disabled-bg: #e4dfd6;
+  --social-disabled-border: #c5bdb0;
+  --disabled-gif-filter: invert(1) grayscale(100%);
+  --disabled-vsco-filter: grayscale(100%);
+  --disabled-icon-opacity: 0.36;
+
+  --modal-backdrop: rgba(26, 22, 19, 0.62);
+  --shadow-soft: 0 8px 24px rgba(38, 32, 25, 0.08);
+
+  --noise-opacity: 0.075;
+  --noise-blend: multiply;
+}
+
+@media (max-width: 1024px) {
+  :root {
+    --font-size-title-xl: 36px;
+    --font-size-title-lg: 28px;
+  }
+}
+
+@media (max-width: 768px) {
+  :root {
+    --font-size-title-xl: 28px;
+    --font-size-title-lg: 24px;
+  }
+}
+
 * {
-  font-family: "Ubuntu", sans-serif;
+  box-sizing: border-box;
+  font-family: "DM Sans", "Ubuntu", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  caret-color: var(--accent);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+::selection {
+  background-color: var(--accent);
+  color: #090909;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-page);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-card);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-hover);
+}
+
+/* DYNAMIC FILM GRAIN / CHIADO EM MOVIMENTO (StudioNaur) */
+.noise-wrapper {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 99999;
+}
+
+.noise-overlay {
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background-image: url("./assets/noise.png");
+  background-repeat: repeat;
+  background-size: 180px 180px;
+  opacity: var(--noise-opacity);
+  mix-blend-mode: var(--noise-blend);
+  animation: noise-static 0.14s steps(2) infinite;
+  will-change: transform;
+}
+
+@keyframes noise-static {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  20% {
+    transform: translate3d(-8%, 6%, 0);
+  }
+  40% {
+    transform: translate3d(7%, -9%, 0);
+  }
+  60% {
+    transform: translate3d(-6%, -5%, 0);
+  }
+  80% {
+    transform: translate3d(9%, 8%, 0);
+  }
+  100% {
+    transform: translate3d(-4%, 3%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .noise-overlay {
+    animation: none;
+  }
 }
