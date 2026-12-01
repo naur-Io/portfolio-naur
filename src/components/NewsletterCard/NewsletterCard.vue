@@ -68,8 +68,8 @@ const subscribeNewsletter = async () => {
 }
 
 .newsletter-description {
-  padding-top: 25px;
-  color: #aaa;
+  padding-top: 20px;
+  color: var(--text-secondary);
   flex: 1;
   font-size: var(--font-size-body-md);
   font-weight: var(--font-weight-regular);
@@ -78,40 +78,40 @@ const subscribeNewsletter = async () => {
 
 .newsletter-form {
   width: 100%;
-  margin-bottom: 24px;
+  margin-bottom: 16px;
 }
 
 .form-group {
   display: flex;
   gap: 12px;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
   width: 100%;
 }
 
 .email-input {
   flex: 1;
-  background: transparent;
-  border: 1px solid #333;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-card);
   border-radius: 12px;
   padding: 14px 16px;
-  color: #fff;
+  color: var(--text-primary);
   font-family: inherit;
   transition: all 0.3s ease;
 }
 
 .email-input::placeholder {
-  color: #666;
+  color: var(--text-muted);
 }
 
 .email-input:focus {
   outline: none;
-  border-color: #555;
-  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--border-hover);
+  background: var(--bg-pill);
 }
 
 .subscribe-btn {
-  background: #fff;
-  color: #000;
+  background: var(--btn-solid-bg);
+  color: var(--btn-solid-text);
   border: none;
   border-radius: 12px;
   padding: 14px 20px;
@@ -127,7 +127,7 @@ const subscribeNewsletter = async () => {
 }
 
 .subscribe-btn:hover {
-  background: #e0e0e0;
+  background: var(--btn-solid-hover);
   transform: translateY(-1px);
 }
 
@@ -137,12 +137,12 @@ const subscribeNewsletter = async () => {
 }
 
 .form-message {
-  color: #4caf50;
-  margin: 8px 0;
+  color: var(--accent-text);
+  margin: 8px 0 0;
   padding: 8px 12px;
-  background: rgba(76, 175, 80, 0.1);
+  background: var(--accent-soft);
   border-radius: 8px;
-  border: 1px solid rgba(76, 175, 80, 0.3);
+  border: 1px solid var(--accent-border);
   animation: fadeIn 0.3s ease;
   font-size: var(--font-size-body-sm);
   font-weight: var(--font-weight-regular);
@@ -172,13 +172,13 @@ const subscribeNewsletter = async () => {
     flex-direction: column;
   }
   .email-input {
-    font-size: var(--font-size-body-nano);
+    font-size: var(--font-size-body-xs);
   }
   .subscribe-btn {
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 10px 5px;
+    padding: 12px 10px;
   }
 }
 </style>

@@ -1,11 +1,18 @@
 <script setup>
 import { ref } from "vue";
+import UpdateBadge from "../UpdateBadge/UpdateBadge.vue";
 
-const props = defineProps({
+defineProps({
   title: String,
   bgImage: String,
-  customClass: String, // e.g. 'card-cashless'
+  customClass: String,
+  hasUpdate: {
+    type: Boolean,
+    default: false,
+  },
 });
+
+defineEmits(["click"]);
 
 const isTouchActive = ref(false);
 
@@ -36,9 +43,11 @@ const handleTouchCancel = () => {
     <div class="card-bg" :style="{ backgroundImage: `url(${bgImage})` }"></div>
     <div class="card-overlay-gradient"></div>
 
+    <UpdateBadge v-if="hasUpdate" variant="overlay" />
+
     <div class="hover-footer-info">
       <span class="hover-title">{{ title }}</span>
-      <span class="hover-arrow">
+      <span class="hover-arrow" aria-hidden="true">
         <svg
           width="20"
           height="20"
@@ -59,9 +68,8 @@ const handleTouchCancel = () => {
   position: relative;
   overflow: hidden;
   cursor: pointer;
-  border: 1px solid #333;
+  border: 1px solid var(--border-card);
   transition: border-color 0.4s ease;
-  /* Parent controls flex size via classes passed in or wrapper */
 }
 
 .card-bg {
@@ -81,7 +89,6 @@ const handleTouchCancel = () => {
 }
 
 .interactive-card:hover .card-bg {
-  opacity: 2; /* As in original, though 2 is same as 1 usually, maybe logic was 0.x before */
   transform: scale(1);
 }
 
@@ -91,8 +98,8 @@ const handleTouchCancel = () => {
   left: 0;
   width: 100%;
   height: 100%;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.1));
-  opacity: 0.6;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.84), rgba(0, 0, 0, 0.14));
+  opacity: 0.72;
   z-index: 2;
   transition: opacity 0.5s ease;
 }
@@ -121,19 +128,18 @@ const handleTouchCancel = () => {
 }
 
 .hover-title {
-  color: #fff;
+  color: #ffffff;
   font-size: var(--font-size-title-sm);
   font-weight: var(--font-weight-semibold);
   line-height: var(--line-height-normal);
 }
 
 .hover-arrow {
-  color: #fff;
+  color: #ffffff;
   display: flex;
   align-items: center;
 }
 
-/* Touch Active (Mobile) Logic integrated */
 .touch-active {
   transform: scale(0.98);
   transition: transform 0.2s ease;
@@ -143,14 +149,13 @@ const handleTouchCancel = () => {
   transform: scale(1);
 }
 
-/* Mobile responsive styles for permanent hover effect */
 @media (max-width: 1200px) {
   .hover-footer-info {
     opacity: 1 !important;
     transform: translateY(0) !important;
   }
   .card-overlay-gradient {
-    opacity: 0.8;
+    opacity: 0.85;
   }
 }
 </style>

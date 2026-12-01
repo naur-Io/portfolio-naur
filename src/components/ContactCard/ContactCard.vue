@@ -13,7 +13,7 @@ const copyEmail = async () => {
     setTimeout(() => {
       contactMessage.value = "";
     }, 2000);
-  } catch (err) {
+  } catch {
     contactMessage.value = t("contact.copyFailed");
 
     setTimeout(() => {
@@ -29,7 +29,7 @@ const copyEmail = async () => {
       <h3 class="contact-title">{{ $t("contact.title") }}</h3>
       <p class="contact-subtitle">{{ $t("contact.subtitle") }}</p>
       <div class="contact-actions">
-        <div class="contact-link" @click="copyEmail">
+        <button type="button" class="contact-link" @click="copyEmail">
           <span>ruanrickelmeramos@gmail.com</span>
           <svg
             width="14"
@@ -41,13 +41,14 @@ const copyEmail = async () => {
             stroke-linecap="round"
             stroke-linejoin="round"
             class="copy-icon"
+            aria-hidden="true"
           >
             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
             <path
               d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
             ></path>
           </svg>
-        </div>
+        </button>
       </div>
     </div>
 
@@ -59,7 +60,7 @@ const copyEmail = async () => {
 
 <style scoped>
 .contact-content {
-  
+  width: 100%;
 }
 
 .contact-text {
@@ -67,7 +68,7 @@ const copyEmail = async () => {
 }
 
 .contact-title {
-  color: #fff;
+  color: var(--text-primary);
   margin: 0 0 8px 0;
   line-height: 1.3;
   letter-spacing: -0.2px;
@@ -77,7 +78,7 @@ const copyEmail = async () => {
 
 .contact-subtitle {
   line-height: 1.5;
-  color: #888;
+  color: var(--text-muted);
   margin: 0;
   max-width: 90%;
   font-size: var(--font-size-body-sm);
@@ -89,52 +90,54 @@ const copyEmail = async () => {
   flex-direction: column;
   gap: 16px;
   justify-content: space-between;
-  padding-top: 10px;
+  padding-top: 12px;
 }
 
 .contact-link {
-  display: flex;
+  display: inline-flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
-  color: #888;
+  width: 100%;
+  color: var(--text-secondary);
   cursor: pointer;
-  padding: 12px 12px;
-  border-radius: 8px;
+  padding: 12px 14px;
+  border-radius: 10px;
   transition: all 0.2s ease;
-  border: 1px solid transparent;
-  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
   font-size: var(--font-size-body-xs);
   font-weight: var(--font-weight-semibold);
 }
 
 .contact-link:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.03);
-  border-color: #333;
+  color: var(--text-primary);
+  background: var(--bg-pill);
+  border-color: var(--border-hover);
 }
 
 .contact-link .copy-icon {
-  opacity: 0.6;
+  opacity: 0.7;
+  flex-shrink: 0;
   transition: opacity 0.2s ease;
 }
 
 .contact-link:hover .copy-icon {
   opacity: 1;
-  color: #fff;
+  color: var(--text-primary);
 }
 
 .contact-message {
-  color: white;
+  color: var(--accent-text);
   margin-top: 8px;
   padding: 6px 10px;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: var(--accent-soft);
+  border-radius: 8px;
+  border: 1px solid var(--accent-border);
   animation: fadeIn 0.3s ease;
   text-align: center;
-  backdrop-filter: blur(2px);
-  font-size: var(--font-size-body-sm);
-  font-weight: var(--font-weight-regular);
+  font-size: var(--font-size-body-xs);
+  font-weight: var(--font-weight-medium);
 }
 
 @keyframes fadeIn {
@@ -176,11 +179,12 @@ const copyEmail = async () => {
   }
   .contact-link {
     font-size: var(--font-size-body-xs);
+    justify-content: center;
   }
   .contact-message {
-    font-size: 10px;
-    padding: 3px 6px;
-    margin-top: 3px;
+    font-size: 11px;
+    padding: 4px 8px;
+    margin-top: 4px;
   }
 }
 </style>

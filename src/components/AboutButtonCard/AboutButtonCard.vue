@@ -1,12 +1,21 @@
+<script setup>
+import UpdateBadge from "../UpdateBadge/UpdateBadge.vue";
+
+defineEmits(["click"]);
+</script>
+
 <template>
   <div class="card about interactive-card card-about" @click="$emit('click')">
+    <UpdateBadge variant="floating" />
+
     <div class="about-content">
-      <h1 class="about-title">{{ $t('about.title') }}</h1>
+      <h2 class="about-title">{{ $t('about.title') }}</h2>
       <p class="about-description">
-       {{ $t('about.description') }}
+        {{ $t('about.description') }}
       </p>
     </div>
-    <div class="about-arrow-circle">
+
+    <div class="about-arrow-circle" aria-hidden="true">
       <svg
         width="18"
         height="18"
@@ -26,20 +35,22 @@
   padding: 12px 16px;
   position: relative;
   z-index: 2;
+  width: 100%;
 }
 
 .about-title {
-  color: #333;
-  margin-bottom: 12px;
+  color: var(--text-primary);
+  margin-bottom: 10px;
   font-size: 24px;
   font-weight: var(--font-weight-medium);
 }
 
 .about-description {
-  line-height: 1;
-  color: #aaa;
+  line-height: 1.45;
+  color: var(--text-secondary);
   font-size: var(--font-size-body-md);
   font-weight: var(--font-weight-regular);
+  max-width: 28ch;
 }
 
 .about-arrow-circle {
@@ -49,25 +60,18 @@
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  border: 1px solid #333;
+  border: 1px solid var(--border-card);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
+  color: var(--text-primary);
   transition: all 0.3s ease;
-  background: rgba(255, 255, 255, 0.03);
+  background: var(--bg-subtle);
   z-index: 2;
 }
 
 .card:hover .about-arrow-circle {
-  background: #ffffff00;
-  color: #ffffff;
-  border-color: #fff;
-  transform: scale(1.1);
+  border-color: var(--text-primary);
+  transform: scale(1.08);
 }
-
-/* Include card base styles or rely on parent? 
-   Component is wrapping everything in .card, so styles apply if parent applies them globally. 
-   Otherwise need duplicate.
-   Original file has global styles for .card. I assume they are kept. */
 </style>

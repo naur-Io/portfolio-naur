@@ -1,6 +1,7 @@
 <script setup>
-import { ref } from "vue";
+import { ref, computed } from "vue";
 import { projectsData } from "../utils/projectsData";
+import { getResourcesData } from "../utils/resourcesData";
 
 // Components
 import Lightbox from "../components/Lightbox/Lightbox.vue";
@@ -17,6 +18,8 @@ import NewsletterCard from "../components/NewsletterCard/NewsletterCard.vue";
 import ProjectCard from "../components/ProjectCard/ProjectCard.vue";
 import StackCard from "../components/StackCard/StackCard.vue";
 import LanguageToggle from "../components/LanguageToggle/LanguageToggle.vue";
+import ThemeToggle from "../components/ThemeToggle/ThemeToggle.vue";
+import UpdateBadge from "../components/UpdateBadge/UpdateBadge.vue";
 
 // Assets
 const beachGif = new URL("../assets/beach.gif", import.meta.url).href;
@@ -25,19 +28,26 @@ const projectGif = new URL("../assets/vd2.gif", import.meta.url).href;
 
 // State
 const isModalOpen = ref(false);
-const activeProject = ref(null);
+const activeProjectKey = ref(null);
+const activeProject = computed(() =>
+  activeProjectKey.value ? projectsData[activeProjectKey.value] : null
+);
 
 const isLightboxOpen = ref(false);
 const currentLightboxImage = ref(null);
 
 const isResourceModalOpen = ref(false);
 const isResourcePageOpen = ref(false);
-const activeResource = ref(null);
+const activeResourceId = ref(null);
+const activeResource = computed(() => {
+  if (!activeResourceId.value) return null;
+  return getResourcesData().find((r) => r.id === activeResourceId.value) || null;
+});
 
 // Modal Logic
 const openModal = (projectKey) => {
   if (projectsData[projectKey]) {
-    activeProject.value = projectsData[projectKey];
+    activeProjectKey.value = projectKey;
     isModalOpen.value = true;
     document.body.style.overflow = "hidden";
   }
@@ -46,7 +56,7 @@ const openModal = (projectKey) => {
 const closeModal = () => {
   isModalOpen.value = false;
   setTimeout(() => {
-    activeProject.value = null;
+    activeProjectKey.value = null;
   }, 400);
   document.body.style.overflow = "";
 };
@@ -59,11 +69,13 @@ const openResourceModal = () => {
 
 const closeResourceModal = () => {
   isResourceModalOpen.value = false;
-  document.body.style.overflow = "";
+  if (!isResourcePageOpen.value) {
+    document.body.style.overflow = "";
+  }
 };
 
 const openResourcePage = (resource) => {
-  activeResource.value = resource;
+  activeResourceId.value = resource.id;
   isResourcePageOpen.value = true;
   document.body.style.overflow = "hidden";
 };
@@ -71,9 +83,11 @@ const openResourcePage = (resource) => {
 const closeResourcePage = () => {
   isResourcePageOpen.value = false;
   setTimeout(() => {
-    activeResource.value = null;
+    activeResourceId.value = null;
   }, 400);
-  document.body.style.overflow = "";
+  if (!isResourceModalOpen.value) {
+    document.body.style.overflow = "";
+  }
 };
 
 // Lightbox Logic
@@ -91,8 +105,6 @@ const closeLightbox = () => {
 </script>
 
 <template>
-  <div class="noise-overlay"></div>
-
   <!-- Global Modals -->
   <Lightbox
     :isOpen="isLightboxOpen"
@@ -120,7 +132,7 @@ const closeLightbox = () => {
   />
 
   <!-- Main Grid -->
-  <div class="bento-container">
+  <main class="bento-container">
     <div class="bento-wrapper">
       <!-- Col 1: Social, Resources, Contact -->
       <div class="main-col flex-[0.9] social-col">
@@ -151,7 +163,7 @@ const closeLightbox = () => {
         </div>
       </div>
 
-      <!-- Col 3: Projects, Stack -->
+      <!-- Col 3: Projects, Stack & Preferences -->
       <div class="main-col flex-[1.7]">
         <div class="row-flex flex-[0.6]">
           <ProjectCard
@@ -164,6 +176,7 @@ const closeLightbox = () => {
           <ProjectCard
             :title="$t('projects.blogs')"
             :bgImage="blogGif"
+            :hasUpdate="true"
             customClass="card project-mobile interactive-card card-blogs"
             @click="openModal('blogs')"
           />
@@ -176,93 +189,25 @@ const closeLightbox = () => {
           @click="openModal('laptop')"
         />
 
-        <!-- Stack e Toggle -->
+        <!-- Stack e Toggles (Idioma + Tema) -->
         <div class="row-flex flex-[0.6] stack-toggle-container">
           <div class="card stack flex-[2] interactive-card card-stack">
             <StackCard />
           </div>
 
           <div class="card toggle flex-[1.5] card-toggle">
-            <LanguageToggle />
+            <UpdateBadge variant="floating" />
+            <div class="preferences-stack">
+              <LanguageToggle />
+              <div class="preferences-divider" aria-hidden="true"></div>
+              <ThemeToggle />
+            </div>
           </div>
         </div>
       </div>
     </div>
-  </div>
+  </main>
 </template>
-
-<style>
-/* CONFIGURAÇÃO ESTRUTURAL MANTIDA */
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Inter:wght@100..900&display=swap");
-
-/* GLOBAL TYPOGRAPHY VARS */
-:root {
-  --font-size-title-xl: 42px;
-  --font-size-title-lg: 32px;
-  --font-size-title-md: 24px;
-  --font-size-title-sm: 20px;
-  --font-size-title-xs: 18px;
-
-  --font-size-body-lg: 18px;
-  --font-size-body-md: 16px;
-  --font-size-body-sm: 15px;
-  --font-size-body-xs: 14px;
-  --font-size-body-xxs: 13px;
-  --font-size-body-micro: 12px;
-  --font-size-body-nano: 11px;
-
-  --font-weight-bold: 700;
-  --font-weight-semibold: 600;
-  --font-weight-medium: 500;
-  --font-weight-regular: 400;
-
-  --line-height-tight: 1.2;
-  --line-height-normal: 1.5;
-  --line-height-relaxed: 1.6;
-  --line-height-loose: 1.8;
-}
-
-@media (max-width: 1024px) {
-  :root {
-    --font-size-title-xl: 36px;
-    --font-size-title-lg: 28px;
-  }
-}
-
-@media (max-width: 768px) {
-  :root {
-    --font-size-title-xl: 28px;
-    --font-size-title-lg: 24px;
-  }
-
-  .bento-container {
-    flex-direction: column;
-    padding: 4px;
-  }
-
-  .bento-wrapper {
-    overflow-x: hidden;
-    overflow-y: hidden;
-    width: 100%;
-    flex-direction: column;
-  }
-
-  .main-col {
-    flex-direction: column;
-    gap: 8px;
-    height: auto;
-  }
-
-  .row-flex {
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .card {
-    padding: 12px;
-  }
-}
-</style>
 
 <style scoped>
 /* MAIN LAYOUT STRUCTURE */
@@ -270,14 +215,15 @@ const closeLightbox = () => {
   display: flex;
   flex-direction: row;
   padding: 8px;
-  background-color: #090909;
+  background-color: var(--bg-page);
   min-height: 100vh;
   height: auto;
   width: 100%;
   margin: 0 auto;
   box-sizing: border-box;
-  font-family: "DM Sans", sans-serif;
+  font-family: "DM Sans", "Ubuntu", sans-serif;
   -webkit-font-smoothing: antialiased;
+  transition: background-color 0.3s ease;
 }
 
 .bento-wrapper {
@@ -285,11 +231,13 @@ const closeLightbox = () => {
   display: flex;
   flex-direction: row;
   gap: 16px;
-  border: 1px solid #333;
+  border: 1px solid var(--border-card);
   border-radius: 32px;
+  background-color: var(--bg-wrapper);
   overflow: visible;
   padding: 12px;
   overflow-x: hidden;
+  transition: background-color 0.3s ease, border-color 0.3s ease;
 }
 
 .main-col {
@@ -308,22 +256,21 @@ const closeLightbox = () => {
 
 /* CARD BASE STYLE */
 .card {
-  border: 1px dashed #333; /* Default dashed for empty spots, overridden by components typically */
+  border: 1px solid var(--border-card);
   border-radius: 32px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #8a949e;
+  color: var(--text-secondary);
   padding: 20px;
   overflow: hidden;
-  background-color: #141414;
+  background-color: var(--bg-card);
   position: relative;
-  transition: background-color 0.3s ease;
+  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .card:hover {
-  background-color: #1f1f1f;
-  transition: background-color 0.4s ease;
+  background-color: var(--bg-card-hover);
 }
 
 .card-toggle {
@@ -332,17 +279,36 @@ const closeLightbox = () => {
   align-items: center;
   flex-direction: column;
   text-align: center;
+  padding: 38px 14px 18px;
+}
+
+.preferences-stack {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.preferences-divider {
+  width: 64%;
+  height: 1px;
+  background-color: var(--border-subtle);
 }
 
 /* INTERACTIVE CARD UTILITY (Shared) */
 .interactive-card {
   cursor: pointer;
-  border: 1px solid #333;
+  border: 1px solid var(--border-card);
   position: relative;
-  transition: border-color 0.4s ease;
 }
 
-/* CARD SIZING (FLEX) - MATCHING ORIGINAL ID/CLASSES */
+.interactive-card:hover {
+  border-color: var(--border-hover);
+}
+
+/* CARD SIZING (FLEX) */
 .intro {
   flex: 1.5;
 }
@@ -352,7 +318,7 @@ const closeLightbox = () => {
 }
 .about {
   flex: 2;
-  color: #fff;
+  color: var(--text-primary);
 }
 .newsletter {
   flex: 1.2;
@@ -362,7 +328,7 @@ const closeLightbox = () => {
 }
 .project-laptop {
   flex: 0.6;
-} /* Originally flex-[0.6] */
+}
 .resources {
   flex: 1.3;
 }
@@ -374,21 +340,6 @@ const closeLightbox = () => {
 }
 .toggle {
   flex: 1.5;
-}
-
-/* NOISE OVERLAY */
-.noise-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-image: url("https://framerusercontent.com/images/rR6HYXBrMmX4cRpXfXUOvpvpB0.png");
-  opacity: 0.05;
-  pointer-events: none;
-  z-index: 99999;
-  background-repeat: repeat;
-  animation: noise-animation 0.1s infinite;
 }
 
 /* RESPONSIVE LAYOUT */
@@ -469,7 +420,7 @@ const closeLightbox = () => {
   }
   .stack-toggle-container .card {
     flex: 1;
-    min-height: 180px;
+    min-height: 196px;
   }
   .card-stack {
     order: 1;
@@ -483,6 +434,32 @@ const closeLightbox = () => {
   }
   .card-contact {
     order: 10;
+  }
+}
+
+@media (max-width: 768px) {
+  .bento-container {
+    flex-direction: column;
+    padding: 4px;
+  }
+
+  .bento-wrapper {
+    overflow-x: hidden;
+    overflow-y: hidden;
+    width: 100%;
+    flex-direction: column;
+  }
+
+  .stack-toggle-container {
+    flex-direction: column;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .card-toggle {
+    padding: 40px 14px 18px;
   }
 }
 </style>
