@@ -70,7 +70,10 @@ const emit = defineEmits(["close"]);
                   <img :src="resource.image" :alt="resource.title" />
                 </div>
 
-                <div class="resource-actions">
+                <div
+                  v-if="resource.previewUrl || resource.getUrl"
+                  class="resource-actions"
+                >
                   <a
                     v-if="resource.previewUrl"
                     :href="resource.previewUrl"
@@ -90,12 +93,46 @@ const emit = defineEmits(["close"]);
                     {{ $t("resourcePage.seeGithub") }} <span>↗</span>
                   </a>
                 </div>
+
+                <div v-else class="private-project-box">
+                  <div class="private-project-badge">
+                    <svg
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                    <span>{{ $t("resourcePage.privateRepo") }}</span>
+                  </div>
+                  <p v-if="resource.privateNote" class="private-project-note">
+                    {{ resource.privateNote }}
+                  </p>
+                </div>
               </div>
 
               <div class="resource-col-right">
                 <div class="resource-description">
                   <h3>{{ $t("resourcePage.description") }}</h3>
-                  <p>{{ resource.description }}</p>
+                  <div
+                    v-if="resource.descriptionParagraphs?.length"
+                    class="description-paragraphs"
+                  >
+                    <p
+                      v-for="(paragraph, pIdx) in resource.descriptionParagraphs"
+                      :key="pIdx"
+                    >
+                      {{ paragraph }}
+                    </p>
+                  </div>
+                  <p v-else>{{ resource.description }}</p>
                 </div>
 
                 <div class="resource-features">
@@ -195,7 +232,7 @@ const emit = defineEmits(["close"]);
 }
 
 .resource-page-container {
-  max-width: 940px;
+  max-width: 980px;
   margin: 0 auto;
   width: 100%;
 }
@@ -257,20 +294,21 @@ const emit = defineEmits(["close"]);
 
 .resource-content-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 36px;
+  grid-template-columns: 0.95fr 1.15fr;
+  gap: 32px;
   margin-bottom: 40px;
+  align-items: start;
 }
 
 .resource-col-left {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 20px;
 }
 
 .resource-image-container {
   width: 100%;
-  height: 300px;
+  aspect-ratio: 16 / 10;
   border-radius: 24px;
   overflow: hidden;
   border: 1px solid var(--border-card);
@@ -289,6 +327,32 @@ const emit = defineEmits(["close"]);
   gap: 14px;
 }
 
+.private-project-box {
+  background: var(--bg-card);
+  border: 1px dashed var(--border-card);
+  border-radius: 18px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.private-project-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-primary);
+  font-size: var(--font-size-body-xs);
+  font-weight: var(--font-weight-semibold);
+}
+
+.private-project-note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--font-size-body-xs);
+  line-height: 1.5;
+}
+
 .resource-col-right {
   display: flex;
   flex-direction: column;
@@ -296,19 +360,25 @@ const emit = defineEmits(["close"]);
   background: var(--bg-card);
   border: 1px solid var(--border-card);
   border-radius: 24px;
-  padding: 28px;
+  padding: 30px;
 }
 
 .resource-description h3,
 .resource-features h3 {
   color: var(--text-primary);
-  margin: 0 0 12px 0;
+  margin: 0 0 14px 0;
   font-size: var(--font-size-title-sm);
   font-weight: var(--font-weight-semibold);
 }
 
+.description-paragraphs {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
 .resource-description p {
-  line-height: 1.65;
+  line-height: 1.68;
   color: var(--text-secondary);
   margin: 0;
   font-size: var(--font-size-body-md);
@@ -328,7 +398,7 @@ const emit = defineEmits(["close"]);
   padding-left: 22px;
   position: relative;
   font-size: var(--font-size-body-sm);
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
 .features-list li::before {
