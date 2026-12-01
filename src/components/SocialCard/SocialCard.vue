@@ -1,9 +1,6 @@
 <script setup>
-import { ref } from "vue";
-
 import ytgif from "../../assets/social-assets/yt.gif";
 import gitgif from "../../assets/social-assets/github.gif";
-import soundcloudimage from "../../assets/social-assets/social-soundcloud.png";
 import behancegif from "../../assets/social-assets/be.gif";
 import soundcloudgif from "../../assets/social-assets/sound.gif";
 import linkedingif from "../../assets/social-assets/linkedin.gif";
@@ -13,101 +10,80 @@ import vsco from "../../assets/social-assets/vsco.png";
 <template>
   <div class="card social-icons card-social">
     <div class="social-grid-inner">
-      <!--Youtube-->
-      <a
-        href=""
-        target="_blank"
-        class="social-item"
+      <!-- Youtube (Temporariamente Desabilitado) -->
+      <div
+        class="social-item social-item--disabled"
+        aria-disabled="true"
+        :title="`YouTube — ${$t('social.temporarilyDisabled')}`"
       >
-        <img class="youtube-img" :src="ytgif" alt="" />
+        <img
+          class="social-icon-gif disabled-gif"
+          :src="ytgif"
+          alt="YouTube (temporariamente indisponível)"
+        />
+      </div>
+
+      <!-- Github -->
+      <a
+        href="https://github.com/naur-Io"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="social-item"
+        aria-label="GitHub"
+      >
+        <img class="social-icon-gif" :src="gitgif" alt="GitHub" />
       </a>
-      <!--Github-->
-      <a href="https://github.com/naur-Io" target="_blank" class="social-item">
-        <img class="github-img" :src="gitgif" alt="" />
-      </a>
-      <!--Behance-->
+
+      <!-- Behance -->
       <a
         href="https://www.behance.net/rickelmeramos"
         target="_blank"
+        rel="noopener noreferrer"
         class="social-item"
+        aria-label="Behance"
       >
-        <img class="behance-img" :src="behancegif" alt="Behance-icon" />
+        <img class="social-icon-gif" :src="behancegif" alt="Behance" />
       </a>
 
-      <!--LinkedIn-->
+      <!-- LinkedIn -->
       <a
         href="https://www.linkedin.com/in/ruan-rickelme-ramos-387623232/"
         target="_blank"
+        rel="noopener noreferrer"
         class="social-item"
+        aria-label="LinkedIn"
       >
-        <img class="linkedin-img" :src="linkedingif" alt="Linkedin-icon" />
+        <img class="social-icon-gif" :src="linkedingif" alt="LinkedIn" />
       </a>
 
-      <!--Soundcloud-->
+      <!-- Soundcloud -->
       <a
         href="https://soundcloud.com/ruan-lucena-828574018"
-        class="social-item"
         target="_blank"
+        rel="noopener noreferrer"
+        class="social-item"
+        aria-label="SoundCloud"
       >
-        <img
-          class="soundcloud-img"
-          :src="soundcloudgif"
-          alt="Soundcloud-icon"
-        />
+        <img class="social-icon-gif" :src="soundcloudgif" alt="SoundCloud" />
       </a>
 
-      <!--Mail-->
-      <a
-        href=""
-        target="_blank"
-        class="social-item"
+      <!-- VSCO Cam (Temporariamente Desabilitado) -->
+      <div
+        class="social-item social-item--disabled"
+        aria-disabled="true"
+        :title="`VSCO — ${$t('social.temporarilyDisabled')}`"
       >
         <img
-          class="worldpackers-img"
+          class="vsco-img disabled-vsco"
           :src="vsco"
-          alt="vsco-icon"
+          alt="VSCO (temporariamente indisponível)"
         />
-      </a>
+      </div>
     </div>
   </div>
 </template>
 
 <style scoped>
-.soundcloud-img {
-  width: 75px;
-  height: 75px;
-}
-
-.behance-img {
-  width: 75px;
-  height: 75px;
-}
-
-.linkedin-img {
-  width: 75px;
-  height: 75px;
-}
-
-.soundclound-img {
-  width: 50px;
-  height: 50px;
-  filter: invert(1);
-}
-
-.github-img {
-  width: 75px;
-  height: 75px;
-}
-
-.youtube-img {
-  width: 75px;
-  height: 75px;
-}
-
-.worldpackers-img {
-  filter: invert(1);
-}
-
 .social-icons {
   background-color: transparent !important;
   border: none !important;
@@ -124,25 +100,53 @@ import vsco from "../../assets/social-assets/vsco.png";
 }
 
 .social-item {
-  background-color: #1f1f1f;
-  border: 1px solid #333;
+  background-color: var(--social-bg);
+  border: 1px solid var(--border-card);
   border-radius: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
+  color: var(--text-primary);
   text-decoration: none;
   transition: all 0.3s ease;
   aspect-ratio: 1/1;
 }
 
-.social-item:hover {
-  background-color: #333;
-  border-color: #555;
+a.social-item:hover {
+  background-color: var(--social-bg-hover);
+  border-color: var(--border-hover);
   transform: translateY(-2px);
 }
 
-.social-item svg {
-  color: #fff;
+.social-icon-gif {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  transition: filter 0.3s ease, opacity 0.3s ease;
+}
+
+.vsco-img {
+  width: 72px;
+  height: auto;
+  object-fit: contain;
+  transition: filter 0.3s ease, opacity 0.3s ease;
+}
+
+/* Estado Cinza / Temporariamente Desabilitado (YouTube & VSCO) */
+.social-item--disabled {
+  background-color: var(--social-disabled-bg);
+  border: 1px dashed var(--social-disabled-border);
+  cursor: not-allowed;
+  user-select: none;
+}
+
+.disabled-gif {
+  filter: var(--disabled-gif-filter);
+  opacity: var(--disabled-icon-opacity);
+}
+
+.disabled-vsco {
+  filter: var(--disabled-vsco-filter);
+  opacity: var(--disabled-icon-opacity);
 }
 </style>
