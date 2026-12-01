@@ -2,6 +2,7 @@
 import { ref, computed, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { getStudyNotesData } from "../../utils/studyNotesData";
+import defaultStudyCover from "../../assets/default-study-cover.svg";
 import UpdateBadge from "../UpdateBadge/UpdateBadge.vue";
 
 interface DevtoPost {
@@ -52,12 +53,16 @@ onMounted(async () => {
     posts.value = normalizePosts(data)
       .filter((post) => post.user?.username === username)
       .filter((post) => post.id !== 2987761)
+      .filter((post) => {
+        const lower = String(post.title || "").toLowerCase();
+        return !lower.includes("modular monolith") && !lower.includes("monolito modular");
+      })
       .map((post) => ({
         id: post.id,
         title: post.title,
         desc: post.description,
         date: new Date(post.published_at).toLocaleDateString("pt-BR"),
-        image: post.cover_image || post.social_image,
+        image: post.cover_image || post.social_image || defaultStudyCover,
         url: post.url,
       }));
   } catch (err) {
@@ -72,7 +77,7 @@ onMounted(async () => {
 
 <template>
   <div class="studies-wrapper">
-    <!-- Leitura expandida de nota de estudo -->
+    <!-- Leitura completa do Artigo / Estudo Técnico -->
     <article v-if="activeStudyNote" class="study-reader-card">
       <button
         type="button"
@@ -82,6 +87,13 @@ onMounted(async () => {
         <span>←</span>
         <span>{{ t("blogsModal.backToList") }}</span>
       </button>
+
+      <div class="reader-cover">
+        <img
+          :src="activeStudyNote.image || defaultStudyCover"
+          :alt="activeStudyNote.title"
+        />
+      </div>
 
       <div class="reader-meta-row">
         <span class="note-tag">{{ activeStudyNote.tag }}</span>
@@ -98,16 +110,50 @@ onMounted(async () => {
         class="reader-section"
       >
         <h4>{{ sec.heading }}</h4>
+
         <p v-for="(p, pIdx) in sec.paragraphs" :key="pIdx">
           {{ p }}
         </p>
+
+        <blockquote v-if="sec.callout" class="reader-callout">
+          {{ sec.callout }}
+        </blockquote>
+
+        <div
+          v-for="(cb, cbIdx) in sec.codeBlocks || []"
+          :key="`cb-${cbIdx}`"
+          class="code-block-wrapper"
+        >
+          <div class="code-block-header">{{ cb.label }}</div>
+          <pre class="code-block-pre"><code>{{ cb.code }}</code></pre>
+        </div>
+
+        <div v-if="sec.table" class="table-scroll-wrapper">
+          <table class="study-table">
+            <thead>
+              <tr>
+                <th v-for="(h, hIdx) in sec.table.headers" :key="hIdx">
+                  {{ h }}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(row, rIdx) in sec.table.rows" :key="rIdx">
+                <td v-for="(cell, cIdx) in row" :key="cIdx">
+                  {{ cell }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
         <ul v-if="sec.bullets?.length" class="reader-bullets">
           <li v-for="(b, bIdx) in sec.bullets" :key="bIdx">{{ b }}</li>
         </ul>
       </div>
     </article>
 
-    <!-- Listagem padrão: Notas de Estudo + Artigos Dev.to -->
+    <!-- Listagem padrão: Estudo Técnico em Destaque + Artigos Dev.to -->
     <template v-else>
       <section class="studies-section">
         <div class="section-heading-row">
@@ -115,30 +161,39 @@ onMounted(async () => {
           <UpdateBadge variant="inline" />
         </div>
 
-        <div class="notes-grid">
+        <div class="featured-notes-list">
           <article
             v-for="note in studyNotes"
             :key="note.id"
-            class="note-card"
+            class="featured-note-card"
             @click="selectedNoteId = note.id"
           >
-            <div class="note-card-top">
-              <span class="note-tag">{{ note.tag }}</span>
-              <UpdateBadge v-if="note.isNew" variant="inline" />
+            <div class="featured-note-thumb">
+              <img
+                :src="note.image || defaultStudyCover"
+                :alt="note.title"
+              />
+              <UpdateBadge v-if="note.isNew" variant="overlay" />
             </div>
 
-            <span class="blog-date">{{ note.date }} · {{ note.readTime }}</span>
-            <h4>{{ note.title }}</h4>
-            <p>{{ note.summary }}</p>
+            <div class="featured-note-body">
+              <div class="note-card-top">
+                <span class="note-tag">{{ note.tag }}</span>
+                <span class="blog-date no-mb">{{ note.date }} · {{ note.readTime }}</span>
+              </div>
 
-            <button
-              type="button"
-              class="read-more"
-              @click.stop="selectedNoteId = note.id"
-            >
-              <span>{{ t("blogsModal.readNote") }}</span>
-              <span aria-hidden="true">→</span>
-            </button>
+              <h4>{{ note.title }}</h4>
+              <p>{{ note.summary }}</p>
+
+              <button
+                type="button"
+                class="read-more featured-cta"
+                @click.stop="selectedNoteId = note.id"
+              >
+                <span>{{ t("blogsModal.readNote") }}</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
           </article>
         </div>
       </section>
@@ -159,7 +214,7 @@ onMounted(async () => {
         <div v-else class="blog-grid">
           <article class="blog-card" v-for="post in posts" :key="post.id">
             <div class="blog-thumb">
-              <img :src="post.image" :alt="post.title" />
+              <img :src="post.image || defaultStudyCover" :alt="post.title" />
             </div>
 
             <div class="blog-content">
@@ -186,18 +241,18 @@ onMounted(async () => {
 
 <style scoped>
 .studies-wrapper {
-  max-width: 920px;
+  max-width: 940px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 40px;
-  padding-bottom: 40px;
+  gap: 44px;
+  padding-bottom: 48px;
 }
 
 .studies-section {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 20px;
 }
 
 .section-heading-row {
@@ -213,14 +268,87 @@ onMounted(async () => {
   margin: 0;
 }
 
-.notes-grid,
+/* Featured Technical Study Card (wide, rich, with cover image) */
+.featured-notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.featured-note-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: 26px;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1.05fr 1.15fr;
+  cursor: pointer;
+  transition: transform 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+}
+
+.featured-note-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-hover);
+  background-color: var(--bg-card-hover);
+}
+
+.featured-note-thumb {
+  position: relative;
+  min-height: 250px;
+  background-color: #0b0b0b;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+}
+
+.featured-note-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  transition: transform 0.45s ease;
+}
+
+.featured-note-card:hover .featured-note-thumb img {
+  transform: scale(1.03);
+}
+
+.featured-note-body {
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.featured-note-body h4 {
+  color: var(--text-primary);
+  margin: 0;
+  line-height: 1.3;
+  font-size: var(--font-size-title-md);
+  font-weight: var(--font-weight-semibold);
+}
+
+.featured-note-body p {
+  color: var(--text-secondary);
+  line-height: 1.62;
+  margin: 0;
+  font-size: var(--font-size-body-sm);
+}
+
+.featured-cta {
+  width: fit-content;
+  min-width: 190px;
+}
+
 .blog-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
   gap: 20px;
 }
 
-.note-card,
 .blog-card {
   background-color: var(--bg-card);
   border: 1px solid var(--border-card);
@@ -231,12 +359,6 @@ onMounted(async () => {
   flex-direction: column;
 }
 
-.note-card {
-  padding: 22px;
-  cursor: pointer;
-}
-
-.note-card:hover,
 .blog-card:hover {
   transform: translateY(-3px);
   border-color: var(--border-hover);
@@ -247,25 +369,26 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 10px;
 }
 
 .note-tag {
   display: inline-flex;
-  padding: 4px 9px;
-  border-radius: 6px;
-  background: var(--bg-subtle);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-secondary);
-  font-size: 11px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent-text);
+  font-size: 11.5px;
   font-weight: 600;
 }
 
 .blog-thumb {
   width: 100%;
-  height: 160px;
+  height: 165px;
   overflow: hidden;
+  background-color: #111111;
 }
 
 .blog-thumb img {
@@ -296,7 +419,10 @@ onMounted(async () => {
   font-weight: var(--font-weight-bold);
 }
 
-.note-card h4,
+.blog-date.no-mb {
+  margin-bottom: 0;
+}
+
 .blog-content h4 {
   color: var(--text-primary);
   margin: 0 0 10px 0;
@@ -305,7 +431,6 @@ onMounted(async () => {
   font-weight: var(--font-weight-semibold);
 }
 
-.note-card p,
 .blog-content p {
   color: var(--text-secondary);
   line-height: 1.6;
@@ -317,19 +442,18 @@ onMounted(async () => {
 .read-more {
   color: var(--text-primary);
   text-decoration: none;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
   transition: all 0.2s ease;
   font-size: var(--font-size-body-xs);
   font-weight: var(--font-weight-semibold);
   border: 1px solid var(--border-card);
-  padding: 9px 14px;
-  border-radius: 10px;
+  padding: 10px 16px;
+  border-radius: 12px;
   background-color: var(--bg-subtle);
   cursor: pointer;
-  width: 100%;
 }
 
 .read-more:hover {
@@ -337,15 +461,15 @@ onMounted(async () => {
   background-color: var(--bg-pill);
 }
 
-/* Reader View */
+/* Long-Form Article Reader View */
 .study-reader-card {
   background-color: var(--bg-card);
   border: 1px solid var(--border-card);
-  border-radius: 26px;
-  padding: 32px;
+  border-radius: 28px;
+  padding: 36px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 24px;
 }
 
 .back-btn {
@@ -353,7 +477,7 @@ onMounted(async () => {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 14px;
+  padding: 9px 16px;
   border-radius: 999px;
   border: 1px solid var(--border-card);
   background: var(--bg-subtle);
@@ -369,51 +493,144 @@ onMounted(async () => {
   background: var(--bg-pill);
 }
 
+.reader-cover {
+  width: 100%;
+  max-height: 360px;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid var(--border-card);
+  background-color: #0b0b0b;
+}
+
+.reader-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
 .reader-meta-row {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 6px;
+  gap: 12px;
 }
 
 .reader-title {
   color: var(--text-primary);
   font-size: var(--font-size-title-lg);
   font-weight: var(--font-weight-semibold);
-  line-height: 1.25;
+  line-height: 1.24;
   margin: 0;
+  max-width: 34ch;
 }
 
 .reader-lead {
   color: var(--text-secondary);
   font-size: var(--font-size-body-lg);
-  line-height: 1.6;
-  max-width: 68ch;
+  line-height: 1.65;
+  max-width: 70ch;
   margin: 0;
 }
 
 .reader-section {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding-top: 16px;
+  gap: 14px;
+  padding-top: 24px;
   border-top: 1px solid var(--border-subtle);
 }
 
 .reader-section h4 {
   color: var(--text-primary);
-  font-size: var(--font-size-title-sm);
+  font-size: var(--font-size-title-md);
   font-weight: var(--font-weight-semibold);
-  margin: 0;
+  margin: 0 0 2px 0;
 }
 
 .reader-section p {
   color: var(--text-secondary);
   font-size: var(--font-size-body-md);
-  line-height: 1.65;
-  max-width: 70ch;
+  line-height: 1.72;
+  max-width: 72ch;
   margin: 0;
+}
+
+.reader-callout {
+  margin: 4px 0;
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--text-primary);
+  font-size: var(--font-size-body-sm);
+  line-height: 1.65;
+  max-width: 72ch;
+}
+
+.code-block-wrapper {
+  margin: 6px 0;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid #2b2b2b;
+  background-color: #0e0e0e;
+}
+
+.code-block-header {
+  padding: 10px 16px;
+  background-color: #171717;
+  border-bottom: 1px solid #292929;
+  color: #a8b0b8;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.code-block-pre {
+  margin: 0;
+  padding: 18px;
+  overflow-x: auto;
+  color: #e6edf3;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.code-block-pre code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.table-scroll-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 16px;
+  border: 1px solid var(--border-card);
+  margin: 6px 0;
+}
+
+.study-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: var(--font-size-body-xs);
+}
+
+.study-table th {
+  background: var(--bg-elevated-subtle);
+  color: var(--text-primary);
+  font-weight: var(--font-weight-semibold);
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border-card);
+  white-space: nowrap;
+}
+
+.study-table td {
+  padding: 12px 14px;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: top;
+}
+
+.study-table tbody tr:last-child td {
+  border-bottom: none;
 }
 
 .reader-bullets {
@@ -421,10 +638,11 @@ onMounted(async () => {
   padding-left: 20px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   color: var(--text-secondary);
-  font-size: var(--font-size-body-sm);
-  line-height: 1.6;
+  font-size: var(--font-size-body-md);
+  line-height: 1.68;
+  max-width: 72ch;
 }
 
 .status-msg {
@@ -434,12 +652,17 @@ onMounted(async () => {
 }
 
 @media (max-width: 900px) {
-  .notes-grid,
+  .featured-note-card {
+    grid-template-columns: 1fr;
+  }
+  .featured-note-thumb {
+    min-height: 200px;
+  }
   .blog-grid {
     grid-template-columns: 1fr;
   }
   .study-reader-card {
-    padding: 22px 18px;
+    padding: 22px 16px;
   }
 }
 </style>

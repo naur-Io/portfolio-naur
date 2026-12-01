@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" fill="none">
+  <rect width="800" height="420" fill="#0D0D0D"/>
+  <rect x="24" y="24" width="752" height="372" rx="24" fill="#151515" stroke="#2C2C2C" stroke-width="1.5"/>
+  <circle cx="64" cy="64" r="6" fill="#F28705"/>
+  <text x="82" y="69" fill="#949BA3" font-family="DM Sans, Ubuntu, sans-serif" font-size="13" font-weight="700" letter-spacing="1.2">NAUR · ENGINEERING NOTES</text>
+  <text x="64" y="222" fill="#F2F2F2" font-family="DM Sans, Ubuntu, sans-serif" font-size="30" font-weight="700">Software Engineering &amp; Architecture</text>
+  <text x="64" y="258" fill="#949BA3" font-family="DM Sans, Ubuntu, sans-serif" font-size="16">Technical studies, trade-offs and practical guides</text>
+</svg>
