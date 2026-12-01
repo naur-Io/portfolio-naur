@@ -3,10 +3,10 @@ import { createI18n } from 'vue-i18n'
 export const messages = {
   en: {
     intro: {
-      role: 'Software Engineer & AI',
+      role: 'Software Engineer',
       title: "Hi, I'm Naur",
       location: 'Recife - Brasil',
-      description: 'Software Engineering, Applied AI, Photography and Audiovisual Storytelling'
+      description: 'Software engineer, Photography and Audio-Visual Storytelling'
     },
     about: {
       title: 'About',
@@ -83,8 +83,9 @@ export const messages = {
     resourcePage: {
       seeGithub: 'See in GitHub',
       liveDeploy: 'Live Deploy',
-      description: 'Description',
-      features: 'Highlights & Architecture'
+      privateRepo: 'Private Project',
+      description: 'Context & Solution',
+      features: 'Highlights & Results'
     },
     blogsModal: {
       obsidianSection: 'Technical Study Notes',
@@ -112,10 +113,10 @@ export const messages = {
   },
   'pt-BR': {
     intro: {
-      role: 'Engenheiro de Software & IA',
+      role: 'Engenheiro de Software',
       title: 'Olá, eu sou o Naur',
       location: 'Recife - Brasil',
-      description: 'Engenharia de Software, IA Aplicada, Fotografia e Narrativa Audiovisual'
+      description: 'Engenheiro de software, Fotografia e Narrativa Audiovisual'
     },
     about: {
       title: 'Sobre',
@@ -192,8 +193,9 @@ export const messages = {
     resourcePage: {
       seeGithub: 'Ver no GitHub',
       liveDeploy: 'Acessar Projeto',
-      description: 'Descrição',
-      features: 'Destaques & Arquitetura'
+      privateRepo: 'Projeto Privado',
+      description: 'Contexto & Solução',
+      features: 'Destaques & Resultados'
     },
     blogsModal: {
       obsidianSection: 'Notas de Estudo Técnico',

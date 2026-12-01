@@ -1,10 +1,9 @@
 <script setup>
-const profileImage = new URL("../../assets/yo2.jpg", import.meta.url).href;
-const profileImage2 = new URL("../../assets/me-assets/me2.jpeg", import.meta.url).href;
+const profileImage = new URL("../../assets/eu.jpeg", import.meta.url).href;
 </script>
 
 <template>
-  <img :src="profileImage" alt="Profile photo" class="profile-image" />
+  <img :src="profileImage" alt="Ruan Rickelme (Naur)" class="profile-image" />
 </template>
 
 <style scoped>
@@ -15,7 +14,7 @@ const profileImage2 = new URL("../../assets/me-assets/me2.jpeg", import.meta.url
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
+  object-position: center 18%;
   display: block;
   pointer-events: none;
 }

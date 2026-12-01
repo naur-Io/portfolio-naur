@@ -24,45 +24,25 @@ const contactMe = async () => {
 };
 
 const currentSkill = ref(0);
-const currentAboutImage = ref(0);
 const skillTransition = ref(false);
-const imageTransition = ref(false);
 
-const setSkill = (i) => {
-  if (i === currentSkill.value) return;
+const changeSkill = (nextIdx) => {
+  if (!props.data?.skills?.length) return;
+  const total = props.data.skills.length;
+  const normalized = ((nextIdx % total) + total) % total;
+  if (normalized === currentSkill.value) return;
+
   skillTransition.value = true;
   setTimeout(() => {
-    currentSkill.value = i;
+    currentSkill.value = normalized;
     setTimeout(() => {
       skillTransition.value = false;
     }, 50);
-  }, 150);
+  }, 140);
 };
 
-const nextAboutImage = () => {
-  if (!props.data?.gallery) return;
-  imageTransition.value = true;
-  setTimeout(() => {
-    currentAboutImage.value =
-      (currentAboutImage.value + 1) % props.data.gallery.length;
-    setTimeout(() => {
-      imageTransition.value = false;
-    }, 50);
-  }, 150);
-};
-
-const prevAboutImage = () => {
-  if (!props.data?.gallery) return;
-  imageTransition.value = true;
-  setTimeout(() => {
-    currentAboutImage.value =
-      (currentAboutImage.value - 1 + props.data.gallery.length) %
-      props.data.gallery.length;
-    setTimeout(() => {
-      imageTransition.value = false;
-    }, 50);
-  }, 150);
-};
+const prevSkill = () => changeSkill(currentSkill.value - 1);
+const nextSkill = () => changeSkill(currentSkill.value + 1);
 
 const touchStartX = ref(0);
 const touchEndX = ref(0);
@@ -90,78 +70,17 @@ const handleSkillTouchEnd = () => {
     Math.abs(swipeDistanceX) > Math.abs(swipeDistanceY) &&
     Math.abs(swipeDistanceX) > minSwipeDistance
   ) {
-    skillTransition.value = true;
-
-    setTimeout(() => {
-      if (swipeDistanceX > 0) {
-        currentSkill.value =
-          (currentSkill.value - 1 + props.data.skills.length) %
-          props.data.skills.length;
-      } else {
-        currentSkill.value =
-          (currentSkill.value + 1) % props.data.skills.length;
-      }
-
-      setTimeout(() => {
-        skillTransition.value = false;
-      }, 50);
-    }, 150);
+    if (swipeDistanceX > 0) {
+      prevSkill();
+    } else {
+      nextSkill();
+    }
   }
 
   touchStartX.value = 0;
   touchEndX.value = 0;
   touchStartY.value = 0;
   touchEndY.value = 0;
-};
-
-const imageTouchStartX = ref(0);
-const imageTouchEndX = ref(0);
-const imageTouchStartY = ref(0);
-const imageTouchEndY = ref(0);
-
-const handleImageTouchStart = (e) => {
-  imageTouchStartX.value = e.touches[0].clientX;
-  imageTouchStartY.value = e.touches[0].clientY;
-};
-
-const handleImageTouchMove = (e) => {
-  imageTouchEndX.value = e.touches[0].clientX;
-  imageTouchEndY.value = e.touches[0].clientY;
-};
-
-const handleImageTouchEnd = () => {
-  if (!props.data?.gallery) return;
-
-  const minSwipeDistance = 50;
-  const swipeDistanceX = imageTouchEndX.value - imageTouchStartX.value;
-  const swipeDistanceY = imageTouchEndY.value - imageTouchStartY.value;
-
-  if (
-    Math.abs(swipeDistanceX) > Math.abs(swipeDistanceY) &&
-    Math.abs(swipeDistanceX) > minSwipeDistance
-  ) {
-    imageTransition.value = true;
-
-    setTimeout(() => {
-      if (swipeDistanceX > 0) {
-        currentAboutImage.value =
-          (currentAboutImage.value - 1 + props.data.gallery.length) %
-          props.data.gallery.length;
-      } else {
-        currentAboutImage.value =
-          (currentAboutImage.value + 1) % props.data.gallery.length;
-      }
-
-      setTimeout(() => {
-        imageTransition.value = false;
-      }, 50);
-    }, 150);
-  }
-
-  imageTouchStartX.value = 0;
-  imageTouchEndX.value = 0;
-  imageTouchStartY.value = 0;
-  imageTouchEndY.value = 0;
 };
 </script>
 
@@ -170,7 +89,7 @@ const handleImageTouchEnd = () => {
     <div class="about-grid">
       <!-- Left Col -->
       <div class="about-column-left">
-        <!-- Story Card -->
+        <!-- Story Card (apenas Sobre Mim expandido, sem O que faço atualmente) -->
         <div class="about-card story-card">
           <div class="card-top-row">
             <h2 class="about-title">{{ $t("aboutMe.title") }}</h2>
@@ -178,10 +97,15 @@ const handleImageTouchEnd = () => {
           </div>
 
           <h3 class="about-section-heading">{{ $t("aboutMe.labelAbout") }}</h3>
-          <p class="story-text">{{ data.story }}</p>
-
-          <h3 class="about-section-heading label-mt">{{ $t("aboutMe.labelCurrent") }}</h3>
-          <p class="story-text">{{ data.current }}</p>
+          <div class="story-paragraphs">
+            <p
+              v-for="(paragraph, idx) in data.storyParagraphs"
+              :key="idx"
+              class="story-text"
+            >
+              {{ paragraph }}
+            </p>
+          </div>
         </div>
 
         <!-- Experience Card -->
@@ -207,7 +131,7 @@ const handleImageTouchEnd = () => {
           </ul>
         </div>
 
-        <!-- Certifications & Academic Research Card -->
+        <!-- Certifications & Academic Background Card -->
         <div v-if="data.certifications?.length" class="about-card certifications-card">
           <div class="section-header-row">
             <h3 class="about-section-heading no-mb">{{ $t("aboutMe.certificationsTitle") }}</h3>
@@ -232,14 +156,13 @@ const handleImageTouchEnd = () => {
 
       <!-- Right Col -->
       <div class="about-column-right">
-        <!-- What I Do Best -->
+        <!-- What I Do Best (com setas de avançar e voltar) -->
         <div class="about-card skills-card">
           <div class="section-header-row">
             <h3 class="about-section-heading no-mb">{{ $t("aboutMe.whatIDoBest") }}</h3>
-            <UpdateBadge
-              v-if="data.skills[currentSkill]?.isNew"
-              variant="inline"
-            />
+            <span class="carousel-counter">
+              {{ currentSkill + 1 }} / {{ data.skills.length }}
+            </span>
           </div>
 
           <div
@@ -261,16 +184,60 @@ const handleImageTouchEnd = () => {
             </div>
           </div>
 
-          <div class="carousel-dots">
+          <div class="carousel-controls">
             <button
-              v-for="(skill, index) in data.skills"
-              :key="index"
               type="button"
-              class="dot"
-              :class="{ active: index === currentSkill }"
-              :aria-label="skill.title"
-              @click="setSkill(index)"
-            ></button>
+              class="skill-arrow-btn"
+              aria-label="Slide anterior"
+              @click="prevSkill"
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M19 12H5M12 19l-7-7 7-7" />
+              </svg>
+            </button>
+
+            <div class="carousel-dots">
+              <button
+                v-for="(skill, index) in data.skills"
+                :key="index"
+                type="button"
+                class="dot"
+                :class="{ active: index === currentSkill }"
+                :aria-label="skill.title"
+                @click="changeSkill(index)"
+              ></button>
+            </div>
+
+            <button
+              type="button"
+              class="skill-arrow-btn"
+              aria-label="Próximo slide"
+              @click="nextSkill"
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </button>
           </div>
         </div>
 
@@ -292,59 +259,33 @@ const handleImageTouchEnd = () => {
           </div>
         </div>
 
-        <!-- Bottom Split -->
-        <div class="about-bottom-split">
-          <!-- Image Slider -->
-          <div
-            class="about-card image-carousel-card"
-            @touchstart.passive="handleImageTouchStart"
-            @touchmove.passive="handleImageTouchMove"
-            @touchend="handleImageTouchEnd"
-          >
-            <div
-              class="image-slide"
-              :class="{ 'image-transition': imageTransition }"
-            >
-              <img
-                :src="data.gallery[currentAboutImage]"
-                alt="Ruan Rickelme (Naur)"
-                class="about-image-cover"
-              />
-            </div>
-
-            <div class="image-nav-overlay">
-              <button
-                type="button"
-                class="nav-btn prev"
-                aria-label="Previous photo"
-                @click.stop="prevAboutImage"
-              >
-                ‹
-              </button>
-              <div class="image-dots">
-                <span
-                  v-for="(_, idx) in data.gallery"
-                  :key="idx"
-                  class="dot-small"
-                  :class="{ active: idx === currentAboutImage }"
-                ></span>
-              </div>
-              <button
-                type="button"
-                class="nav-btn next"
-                aria-label="Next photo"
-                @click.stop="nextAboutImage"
-              >
-                ›
-              </button>
-            </div>
+        <!-- Card Contato Expandido (ocupando toda a área inferior sem as fotos) -->
+        <div class="about-card contact-card-expanded">
+          <div class="contact-expanded-body">
+            <h3 class="contact-title">{{ $t("contact.anyIdeas") }}</h3>
+            <p class="contact-expanded-desc">
+              {{ data.contactSubtitle }}
+            </p>
           </div>
 
-          <!-- Contact -->
-          <div class="about-card contact-card">
-            <h3 class="contact-title">{{ $t("contact.anyIdeas") }}</h3>
+          <div class="contact-expanded-footer">
+            <span class="contact-email-pill">ruanrickelmeramos@gmail.com</span>
             <button type="button" class="copy-email-btn" @click="contactMe">
               <span>{{ contactMessage || $t("contact.contactMe") }}</span>
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
             </button>
           </div>
         </div>
@@ -377,6 +318,7 @@ const handleImageTouchEnd = () => {
   display: flex;
   flex-direction: row;
   gap: 24px;
+  align-items: stretch;
 }
 
 .about-column-left,
@@ -387,7 +329,7 @@ const handleImageTouchEnd = () => {
 }
 
 .about-column-left {
-  flex: 1.4;
+  flex: 1.35;
 }
 
 .about-column-right {
@@ -409,7 +351,7 @@ const handleImageTouchEnd = () => {
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-  margin-bottom: 28px;
+  margin-bottom: 24px;
 }
 
 .section-header-row {
@@ -431,7 +373,7 @@ const handleImageTouchEnd = () => {
   letter-spacing: 0.8px;
   color: var(--text-muted);
   text-transform: uppercase;
-  margin: 0 0 10px 0;
+  margin: 0 0 12px 0;
   font-size: var(--font-size-body-xs);
   font-weight: var(--font-weight-bold);
 }
@@ -440,19 +382,21 @@ const handleImageTouchEnd = () => {
   margin-bottom: 0;
 }
 
-.label-mt {
-  margin-top: 24px;
+.story-paragraphs {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 .story-text {
-  line-height: 1.65;
+  line-height: 1.7;
   color: var(--text-secondary);
   margin: 0;
   max-width: 68ch;
   font-size: var(--font-size-body-md);
 }
 
-/* Experience List */
+/* Experience & Certifications Lists */
 .experience-list,
 .cert-list {
   list-style: none;
@@ -504,11 +448,18 @@ const handleImageTouchEnd = () => {
   font-size: var(--font-size-body-xs);
 }
 
-/* Skills Cards */
+/* Skills Carousel with Arrows */
 .skills-card {
-  min-height: 230px;
+  min-height: 250px;
   justify-content: space-between;
   position: relative;
+}
+
+.carousel-counter {
+  color: var(--text-muted);
+  font-size: var(--font-size-body-xs);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
 }
 
 .skills-carousel-content {
@@ -520,6 +471,7 @@ const handleImageTouchEnd = () => {
   user-select: none;
   -webkit-user-select: none;
   overflow: hidden;
+  padding: 6px 0;
 }
 
 .skills-carousel-content:active {
@@ -548,31 +500,62 @@ const handleImageTouchEnd = () => {
 
 .skill-desc {
   color: var(--text-secondary);
-  line-height: 1.55;
+  line-height: 1.6;
   margin: 0;
   font-size: var(--font-size-body-md);
 }
 
+.carousel-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.skill-arrow-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--border-card);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.skill-arrow-btn:hover {
+  background: var(--btn-solid-bg);
+  color: var(--btn-solid-text);
+  border-color: var(--btn-solid-bg);
+  transform: scale(1.05);
+}
+
 .carousel-dots {
   display: flex;
-  gap: 8px;
-  margin-top: 20px;
+  align-items: center;
+  gap: 10px;
 }
 
 .dot {
-  width: 9px;
-  height: 9px;
+  width: 10px;
+  height: 10px;
   padding: 0;
   border: none;
-  border-radius: 50%;
+  border-radius: 999px;
   background: var(--border-card);
   cursor: pointer;
   transition: all 0.25s ease;
 }
 
 .dot.active {
+  width: 24px;
   background: var(--accent);
-  transform: scale(1.25);
 }
 
 /* Stack */
@@ -610,105 +593,53 @@ const handleImageTouchEnd = () => {
   object-fit: contain;
 }
 
-/* Bottom Split */
-.about-bottom-split {
-  display: flex;
-  gap: 20px;
-}
-
-.about-bottom-split > * {
+/* Expanded Contact Card (Full Width of Right Column) */
+.contact-card-expanded {
   flex: 1;
-}
-
-.image-carousel-card {
-  padding: 0;
-  overflow: hidden;
-  position: relative;
-  min-height: 210px;
-  aspect-ratio: 1/1;
-  cursor: grab;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.image-carousel-card:active {
-  cursor: grabbing;
-}
-
-.image-slide {
   width: 100%;
-  height: 100%;
-  opacity: 1;
-  transform: scale(1);
-  transition:
-    opacity 0.2s ease,
-    transform 0.2s ease;
+  min-height: 230px;
+  justify-content: space-between;
+  gap: 24px;
 }
 
-.image-slide.image-transition {
-  opacity: 0;
-  transform: scale(0.95);
-}
-
-.about-image-cover {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.image-nav-overlay {
-  position: absolute;
-  bottom: 14px;
-  left: 50%;
-  transform: translateX(-50%);
+.contact-expanded-body {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 12px;
-  background: rgba(12, 12, 12, 0.65);
-  backdrop-filter: blur(6px);
-  padding: 6px 12px;
-  border-radius: 20px;
-}
-
-.nav-btn {
-  background: none;
-  border: none;
-  color: #ffffff;
-  font-size: 20px;
-  cursor: pointer;
-  line-height: 1;
-  padding: 0 4px;
-}
-
-.image-dots {
-  display: flex;
-  gap: 5px;
-}
-
-.dot-small {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.35);
-}
-
-.dot-small.active {
-  background: #ffffff;
-}
-
-.contact-card {
-  justify-content: center;
-  align-items: flex-start;
-  gap: 20px;
-  aspect-ratio: 1/1;
 }
 
 .contact-title {
   color: var(--text-primary);
-  line-height: 1.3;
-  font-size: var(--font-size-title-sm);
-  width: 100%;
+  line-height: 1.25;
+  font-size: var(--font-size-title-md);
+  font-weight: var(--font-weight-semibold);
   margin: 0;
+}
+
+.contact-expanded-desc {
+  color: var(--text-secondary);
+  line-height: 1.6;
+  font-size: var(--font-size-body-sm);
+  margin: 0;
+}
+
+.contact-expanded-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.contact-email-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  font-size: var(--font-size-body-xs);
+  font-weight: var(--font-weight-medium);
 }
 
 .copy-email-btn {
@@ -716,35 +647,29 @@ const handleImageTouchEnd = () => {
   border: 1px solid transparent;
   color: var(--btn-solid-text);
   width: 100%;
-  padding: 12px 16px;
-  border-radius: 12px;
+  padding: 14px 20px;
+  border-radius: 14px;
   cursor: pointer;
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 8px;
-  transition: all 0.2s;
-  font-size: var(--font-size-body-xs);
+  gap: 10px;
+  transition: all 0.2s ease;
+  font-size: var(--font-size-body-sm);
   font-weight: var(--font-weight-semibold);
 }
 
 .copy-email-btn:hover {
   background: var(--btn-solid-hover);
+  transform: translateY(-1px);
 }
 
 @media (max-width: 768px) {
   .about-grid {
     flex-direction: column;
   }
-  .about-bottom-split {
-    flex-direction: column;
-  }
-  .contact-card {
-    aspect-ratio: auto;
-    align-items: center;
-  }
-  .contact-title {
-    text-align: center;
+  .contact-card-expanded {
+    min-height: auto;
   }
 }
 </style>

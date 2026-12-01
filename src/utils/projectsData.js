@@ -1,6 +1,3 @@
-import me2 from "../assets/me-assets/me2.jpeg";
-import me3 from "../assets/me-assets/me3.jpeg";
-
 import maryinolinda from "../assets/visualGallery-assets/v1.png";
 import valleyofthemoon from "../assets/visualGallery-assets/v2.jpg";
 import UFPEGarden from "../assets/visualGallery-assets/v3.jpg";
@@ -22,14 +19,22 @@ export const getProjectsData = () => {
       type: "about-me",
       title: isPt ? "Sobre Mim" : "About Me",
       subtitle: isPt
-        ? "Engenheiro de Software, IA Aplicada & Criativo Visual"
-        : "Software Engineer, Applied AI & Visual Creative",
-      story: isPt
-        ? "Engenheiro de software, pesquisador em P&D e educador técnico com mais de 4 anos no ecossistema de tecnologia de Pernambuco (CIn/UFPE, Porto Digital, CESAR School e Softex). Simultaneamente, vivencio o nomadismo digital, criando tecnologia e arte em movimento."
-        : "Software engineer, R&D researcher, and technical educator with 4+ years across Pernambuco's innovation ecosystem (CIn/UFPE, Porto Digital, CESAR School, and Softex). Simultaneously, I embrace digital nomadism, building technology and visual art on the move.",
-      current: isPt
-        ? "Atualmente desenvolvo arquiteturas backend resilientes, pipelines de Inteligência Artificial Generativa (RAG, MCP e sistemas agênticos) e automações de engenharia — tendo reduzido em 87% o ciclo de triagem de testes na residência CIn/UFPE × Motorola e avançando na linha de Engenharia Agêntica rumo ao Mestrado no CIn/UFPE."
-        : "Currently building resilient backend services, Generative AI pipelines (RAG, MCP, and multi-agent architectures), and QA engineering automation — cutting test triage time by 87% during my CIn/UFPE × Motorola residency while advancing research in Agentic Software Engineering at CIn/UFPE.",
+        ? "Engenheiro de Software, Educador, Pesquisador & Criativo Visual"
+        : "Software Engineer, Educator, Researcher & Visual Creative",
+      storyParagraphs: isPt
+        ? [
+            "Sou natural de Recife (PE), graduado em Análise e Desenvolvimento de Sistemas pelo SENAC Pernambuco e pós-graduado em Engenharia de Software e Análise de Testes pelo Centro de Informática da UFPE (CIn/UFPE), em residência tecnológica realizada em parceria com a Motorola.",
+            "Minha caminhada conecta educação, pesquisa, tecnologia e arte. Ao longo dos últimos anos no ecossistema de inovação de Pernambuco — passando por iniciativas no Porto Digital, Softex, Aponti/MCTI e CESAR School — atuei construindo aplicações web, automações de engenharia e também lecionando e mentorando novos desenvolvedores em sala de aula.",
+            "Simultaneamente, vivencio o nomadismo digital e encontro na fotografia, na música e na narrativa audiovisual formas de explorar novos lugares, pessoas e atmosferas, unindo rigor técnico, impacto educacional e sensibilidade estética.",
+          ]
+        : [
+            "Born and raised in Recife, Brazil, I hold a degree in Systems Analysis and Development from SENAC Pernambuco and a postgraduate specialization in Software Engineering and Testing Analysis from the Federal University of Pernambuco (CIn/UFPE), completed through an R&D residency with Motorola.",
+            "My journey bridges education, research, technology, and art. Across Pernambuco's innovation ecosystem — including initiatives with Porto Digital, Softex, Aponti/MCTI, and CESAR School — I have built full-stack software and engineering automations while also teaching and mentoring aspiring developers.",
+            "Simultaneously, I embrace digital nomadism and turn to photography, music, and audiovisual storytelling as ways to explore new places, people, and atmospheres — uniting technical craft, educational impact, and visual expression.",
+          ],
+      contactSubtitle: isPt
+        ? "Aberto a novos projetos, colaborações criativas, pesquisa e conversas sobre tecnologia, educação e audiovisual."
+        : "Open to new software projects, creative collaborations, research, and conversations around technology, education, and visual art.",
       experience: [
         {
           role: isPt
@@ -79,8 +84,10 @@ export const getProjectsData = () => {
       ],
       certifications: [
         {
-          title: "ServiceNow — Executive Micro-Certification: Agentic AI",
-          issuer: "ServiceNow University · 2026",
+          title: isPt
+            ? "Pós-Graduação em Eng. de Software e Análise de Testes"
+            : "Postgraduate Residency in Software Engineering & QA",
+          issuer: "CIn/UFPE × Motorola Mobility · 2025–2026",
           isNew: true,
         },
         {
@@ -89,43 +96,32 @@ export const getProjectsData = () => {
           isNew: true,
         },
         {
-          title: isPt
-            ? "Pós-Graduação em Eng. de Software e Análise de Testes"
-            : "Postgraduate Residency in Software Engineering & QA",
-          issuer: "CIn/UFPE × Motorola Mobility · 2025–2026",
+          title: "ServiceNow — Executive Micro-Certification",
+          issuer: "ServiceNow University · 2026",
           isNew: true,
         },
         {
           title: isPt
-            ? "Pesquisa em Engenharia Agêntica & Sistemas Multiagente (ESLP)"
-            : "Agentic Software Engineering & Multi-Agent Research (ESLP)",
-          issuer: "CIn/UFPE · 2026",
-          isNew: true,
+            ? "Tecnólogo em Análise e Desenvolvimento de Sistemas"
+            : "B.Tech in Systems Analysis and Development",
+          issuer: "SENAC Pernambuco · 2022–2024",
+          isNew: false,
         },
       ],
       skills: [
         {
-          title: isPt
-            ? "IA Aplicada, RAG & Engenharia Agêntica"
-            : "Applied AI, RAG & Agentic Engineering",
-          desc: isPt
-            ? "Projeto pipelines modernos de IA Generativa integrando LLMs (OpenAI, Claude, Gemini, Ollama), busca vetorial com RAG, Model Context Protocol (MCP) e automações em Python que eliminam gargalos operacionais reais."
-            : "I architect production Generative AI pipelines combining LLMs (OpenAI, Claude, Gemini, Ollama), vector search with RAG, Model Context Protocol (MCP), and Python automations that eliminate operational bottlenecks.",
-          isNew: true,
-        },
-        {
           title: isPt ? "Engenheiro de Software" : "Software Engineer",
           desc: isPt
-            ? "Experiência prática em aplicações full-stack e APIs escaláveis nos ecossistemas Python, Java (Spring Boot) e TypeScript (Node.js, Vue e React), priorizando arquitetura limpa, testes automatizados e confiabilidade."
-            : "Hands-on experience building full-stack web apps and scalable APIs across the Python, Java (Spring Boot), and TypeScript (Node.js, Vue, and React) ecosystems, prioritizing clean architecture, automated testing, and reliability.",
+            ? "Tenho experiência prática no desenvolvimento de software, com foco em aplicações web full-stack e automação. Trabalho principalmente com os ecossistemas Python, Java e TypeScript, priorizando arquitetura bem definida, performance e testes de software como pilares centrais de cada projeto."
+            : "I have hands-on experience in software development, focusing on full-stack web applications and automation. I primarily work across the Python, Java, and TypeScript ecosystems, prioritizing clean architecture, performance, and software testing as core pillars of every project.",
         },
         {
           title: isPt
-            ? "Fotografia, Música e Direção Estética"
-            : "Photography, Music & Aesthetic Direction",
+            ? "Fotografia e Direção Estética"
+            : "Photography and Aesthetic Direction",
           desc: isPt
-            ? "A fotografia e a música eletrônica expandem minha criação visual e sonora. Colaboro com projetos culturais, ecoturismo e sessões autorais para transmitir atmosfera, textura analógica e identidade."
-            : "Photography and electronic music expand my visual and sonic craft. I collaborate with cultural projects, ecotourism initiatives, and live DJ sessions to convey atmosphere, analog texture, and identity.",
+            ? "A fotografia é parte integrante de como crio narrativas visuais. Além de colaborar com projetos culturais, iniciativas de ecoturismo e espaços criativos por meio da fotografia e presença digital, busco trabalhar com pessoas e atmosferas para transmitir identidade e significado."
+            : "Photography is integral to how I craft visual narratives. Alongside collaborating with cultural projects, ecotourism initiatives, and creative spaces through photography and digital presence, I work with people and atmosphere to convey identity and meaning.",
         },
       ],
       stack: [
@@ -182,7 +178,6 @@ export const getProjectsData = () => {
           icon: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/DaVinci_Resolve_Studio.png/500px-DaVinci_Resolve_Studio.png",
         },
       ],
-      gallery: [me2, me3],
     },
     mobile1: {
       id: "mobile1",
@@ -212,8 +207,8 @@ export const getProjectsData = () => {
       type: "blog-list",
       title: isPt ? "Artigos & Estudos de Tecnologia" : "Writing & Technology Studies",
       subtitle: isPt
-        ? "Notas de Engenharia de Software, System Design, IA Agêntica e Artigos Publicados"
-        : "Software Engineering Notes, System Design, Agentic AI, and Published Articles",
+        ? "Estudos aprofundados de Arquitetura de Software e artigos publicados na comunidade"
+        : "In-depth Software Architecture studies and published community articles",
       thumb:
         "https://images.pexels.com/photos/5951544/pexels-photo-5951544.jpeg?_gl=1*8vy6cx*_ga*MTc1OTQzMDY0Ny4xNzQ3OTk5OTU1*_ga_8JE65Q40S6*czE3NzAxNDMyOTIkbzEwJGcxJHQxNzcwMTQzMzMwJGoyMiRsMCRoMA..",
     },
