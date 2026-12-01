@@ -12,6 +12,7 @@ interface DevtoPost {
   date: string;
   image: string;
   url: string;
+  isNew: boolean;
 }
 
 const { t, locale } = useI18n();
@@ -20,6 +21,8 @@ const posts = ref<DevtoPost[]>([]);
 const loading = ref(true);
 const error = ref(false);
 const selectedNoteId = ref<string | null>(null);
+
+const isPt = computed(() => locale.value === "pt-BR");
 
 const studyNotes = computed(() => {
   void locale.value;
@@ -49,22 +52,40 @@ onMounted(async () => {
     }
 
     const data = await res.json();
+    const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
 
-    posts.value = normalizePosts(data)
+    const fetchedPosts = normalizePosts(data)
       .filter((post) => post.user?.username === username)
       .filter((post) => post.id !== 2987761)
-      .filter((post) => {
-        const lower = String(post.title || "").toLowerCase();
-        return !lower.includes("modular monolith") && !lower.includes("monolito modular");
-      })
-      .map((post) => ({
-        id: post.id,
-        title: post.title,
-        desc: post.description,
-        date: new Date(post.published_at).toLocaleDateString("pt-BR"),
-        image: post.cover_image || post.social_image || defaultStudyCover,
-        url: post.url,
-      }));
+      .map((post) => {
+        const publishedTime = new Date(post.published_at).getTime();
+        const isRecent =
+          post.id === 5162620 || Date.now() - publishedTime <= thirtyDaysMs;
+        return {
+          id: post.id,
+          title: post.title,
+          desc: post.description,
+          date: new Date(post.published_at).toLocaleDateString("pt-BR"),
+          image: post.cover_image || post.social_image || defaultStudyCover,
+          url: post.url,
+          isNew: isRecent,
+        };
+      });
+
+    if (!fetchedPosts.some((p) => p.id === 5162620 || p.url.includes("1kgn"))) {
+      fetchedPosts.unshift({
+        id: 5162620,
+        title: "Monolith Modular vs Microservices",
+        desc: "A practical guide to organizing business domains, understanding CAP trade-offs, and why Modular Monolith First beats premature microservices.",
+        date: new Date("2026-12-01T23:10:20Z").toLocaleDateString("pt-BR"),
+        image:
+          "https://media2.dev.to/dynamic/image/width=1000,height=420,fit=cover,gravity=auto,format=auto/https%3A%2F%2Fdev-to-uploads.s3.us-east-2.amazonaws.com%2Fuploads%2Farticles%2Fbc307klly3fas4rzp5tc.png",
+        url: "https://dev.to/naur_io/monolith-modular-vs-microservices-1kgn",
+        isNew: true,
+      });
+    }
+
+    posts.value = fetchedPosts;
   } catch (err) {
     console.error("Erro ao buscar artigos:", err);
     error.value = true;
@@ -77,16 +98,29 @@ onMounted(async () => {
 
 <template>
   <div class="studies-wrapper">
-    <!-- Leitura completa do Artigo / Estudo Técnico -->
+    <!-- Leitura completa do Estudo Técnico com Gráficos Visuais -->
     <article v-if="activeStudyNote" class="study-reader-card">
-      <button
-        type="button"
-        class="back-btn"
-        @click="selectedNoteId = null"
-      >
-        <span>←</span>
-        <span>{{ t("blogsModal.backToList") }}</span>
-      </button>
+      <div class="reader-top-actions">
+        <button
+          type="button"
+          class="back-btn"
+          @click="selectedNoteId = null"
+        >
+          <span>←</span>
+          <span>{{ t("blogsModal.backToList") }}</span>
+        </button>
+
+        <a
+          v-if="activeStudyNote.externalUrl"
+          :href="activeStudyNote.externalUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="devto-link-btn"
+        >
+          <span>{{ t("blogsModal.viewOnDevto") }}</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
 
       <div class="reader-cover">
         <img
@@ -102,7 +136,7 @@ onMounted(async () => {
       </div>
 
       <h3 class="reader-title">{{ activeStudyNote.title }}</h3>
-      <p class="reader-lead">{{ activeStudyNote.summary }}</p>
+      <p class="reader-lead" v-html="activeStudyNote.summary"></p>
 
       <div
         v-for="(sec, idx) in activeStudyNote.sections"
@@ -111,14 +145,167 @@ onMounted(async () => {
       >
         <h4>{{ sec.heading }}</h4>
 
-        <p v-for="(p, pIdx) in sec.paragraphs" :key="pIdx">
-          {{ p }}
-        </p>
+        <p
+          v-for="(p, pIdx) in sec.paragraphs"
+          :key="pIdx"
+          v-html="p"
+        ></p>
 
-        <blockquote v-if="sec.callout" class="reader-callout">
-          {{ sec.callout }}
-        </blockquote>
+        <blockquote
+          v-if="sec.callout"
+          class="reader-callout"
+          v-html="sec.callout"
+        ></blockquote>
 
+        <!-- Gráfico Visual 1: Particionamento Técnico vs. Domínio -->
+        <div
+          v-if="sec.diagramType === 'partitioning'"
+          class="visual-diagram-grid"
+        >
+          <div class="diagram-box">
+            <span class="diagram-kicker">
+              {{ isPt ? "Camadas Horizontais (Técnico)" : "Horizontal Layers (Technical)" }}
+            </span>
+            <div class="layer-stack">
+              <div class="layer-bar">controllers/ (Pedidos, Pagto, Estoque)</div>
+              <div class="layer-bar">services/ (Pedidos, Pagto, Estoque)</div>
+              <div class="layer-bar">repositories/ (Pedidos, Pagto, Estoque)</div>
+            </div>
+            <p class="diagram-caption">
+              {{
+                isPt
+                  ? "1 mudança de negócio exige editar todas as camadas."
+                  : "1 business change touches every horizontal layer."
+              }}
+            </p>
+          </div>
+
+          <div class="diagram-box diagram-box--highlight">
+            <span class="diagram-kicker highlight-text">
+              {{ isPt ? "Fatias Verticais (Por Domínio)" : "Vertical Slices (By Domain)" }}
+            </span>
+            <div class="domain-slices">
+              <div class="slice-col">
+                <strong>pedidos/</strong>
+                <span>service</span>
+                <span>repo</span>
+              </div>
+              <div class="slice-col">
+                <strong>pagto/</strong>
+                <span>service</span>
+                <span>repo</span>
+              </div>
+              <div class="slice-col">
+                <strong>estoque/</strong>
+                <span>service</span>
+                <span>repo</span>
+              </div>
+            </div>
+            <p class="diagram-caption">
+              {{
+                isPt
+                  ? "Mudanças ficam isoladas dentro do próprio domínio."
+                  : "Changes stay isolated inside their own domain."
+              }}
+            </p>
+          </div>
+        </div>
+
+        <!-- Gráfico Visual 2: Barras Comparativas de Trade-offs -->
+        <div v-if="sec.metricsChart" class="metrics-chart-card">
+          <div class="metrics-chart-header">
+            <span class="metrics-chart-title">{{ sec.metricsChart.title }}</span>
+            <div class="metrics-legend">
+              <span class="legend-item">
+                <i class="legend-dot dot-mono"></i>{{ sec.metricsChart.legend[0] }}
+              </span>
+              <span class="legend-item">
+                <i class="legend-dot dot-mod"></i>{{ sec.metricsChart.legend[1] }}
+              </span>
+              <span class="legend-item">
+                <i class="legend-dot dot-micro"></i>{{ sec.metricsChart.legend[2] }}
+              </span>
+            </div>
+          </div>
+
+          <div class="metrics-rows">
+            <div
+              v-for="(mRow, mIdx) in sec.metricsChart.rows"
+              :key="mIdx"
+              class="metric-group"
+            >
+              <div class="metric-label">{{ mRow.metric }}</div>
+              <div class="metric-bars">
+                <div class="bar-line">
+                  <div class="bar-track">
+                    <div class="bar-fill fill-mono" :style="{ width: `${mRow.monolith}%` }"></div>
+                  </div>
+                  <span class="bar-val">{{ mRow.monolith }}%</span>
+                </div>
+                <div class="bar-line">
+                  <div class="bar-track">
+                    <div class="bar-fill fill-mod" :style="{ width: `${mRow.modular}%` }"></div>
+                  </div>
+                  <span class="bar-val highlight-text">{{ mRow.modular }}%</span>
+                </div>
+                <div class="bar-line">
+                  <div class="bar-track">
+                    <div class="bar-fill fill-micro" :style="{ width: `${mRow.microservices}%` }"></div>
+                  </div>
+                  <span class="bar-val">{{ mRow.microservices }}%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gráfico Visual 3: Fluxo em Memória vs. Fluxo de Rede + Saga -->
+        <div
+          v-if="sec.diagramType === 'network-flow'"
+          class="visual-diagram-grid"
+        >
+          <div class="diagram-box diagram-box--highlight">
+            <span class="diagram-kicker highlight-text">
+              {{ isPt ? "Monolito Modular (Mesmo Processo)" : "Modular Monolith (In-Process)" }}
+            </span>
+            <div class="flow-steps">
+              <span class="flow-node">Pedidos</span>
+              <span class="flow-arrow">→</span>
+              <span class="flow-node">Estoque</span>
+              <span class="flow-arrow">→</span>
+              <span class="flow-node">Pagto</span>
+            </div>
+            <p class="diagram-caption">
+              {{
+                isPt
+                  ? "0ms de rede · Transação ACID atômica sem falha parcial."
+                  : "0ms network · Atomic ACID transaction with no partial failure."
+              }}
+            </p>
+          </div>
+
+          <div class="diagram-box">
+            <span class="diagram-kicker">
+              {{ isPt ? "Microsserviços (Rede + Saga)" : "Microservices (Network + Saga)" }}
+            </span>
+            <div class="flow-steps">
+              <span class="flow-node">Svc Pedido</span>
+              <span class="flow-arrow warn">⇄</span>
+              <span class="flow-node">Svc Estoque</span>
+              <span class="flow-arrow warn">⇄</span>
+              <span class="flow-node">Svc Pagto</span>
+            </div>
+            <p class="diagram-caption">
+              {{
+                isPt
+                  ? "Timeout parcial possível · Exige Saga compensatória e Idempotência."
+                  : "Partial timeout possible · Requires compensating Saga & Idempotency."
+              }}
+            </p>
+          </div>
+        </div>
+
+        <!-- Exemplos de código resumidos -->
         <div
           v-for="(cb, cbIdx) in sec.codeBlocks || []"
           :key="`cb-${cbIdx}`"
@@ -148,7 +335,11 @@ onMounted(async () => {
         </div>
 
         <ul v-if="sec.bullets?.length" class="reader-bullets">
-          <li v-for="(b, bIdx) in sec.bullets" :key="bIdx">{{ b }}</li>
+          <li
+            v-for="(b, bIdx) in sec.bullets"
+            :key="bIdx"
+            v-html="b"
+          ></li>
         </ul>
       </div>
     </article>
@@ -183,16 +374,30 @@ onMounted(async () => {
               </div>
 
               <h4>{{ note.title }}</h4>
-              <p>{{ note.summary }}</p>
+              <p v-html="note.summary"></p>
 
-              <button
-                type="button"
-                class="read-more featured-cta"
-                @click.stop="selectedNoteId = note.id"
-              >
-                <span>{{ t("blogsModal.readNote") }}</span>
-                <span aria-hidden="true">→</span>
-              </button>
+              <div class="featured-actions-row">
+                <button
+                  type="button"
+                  class="read-more featured-cta"
+                  @click.stop="selectedNoteId = note.id"
+                >
+                  <span>{{ t("blogsModal.readNote") }}</span>
+                  <span aria-hidden="true">→</span>
+                </button>
+
+                <a
+                  v-if="note.externalUrl"
+                  :href="note.externalUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="devto-link-btn"
+                  @click.stop
+                >
+                  <span>{{ t("blogsModal.viewOnDevto") }}</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </div>
             </div>
           </article>
         </div>
@@ -215,6 +420,7 @@ onMounted(async () => {
           <article class="blog-card" v-for="post in posts" :key="post.id">
             <div class="blog-thumb">
               <img :src="post.image || defaultStudyCover" :alt="post.title" />
+              <UpdateBadge v-if="post.isNew" variant="overlay" />
             </div>
 
             <div class="blog-content">
@@ -268,7 +474,7 @@ onMounted(async () => {
   margin: 0;
 }
 
-/* Featured Technical Study Card (wide, rich, with cover image) */
+/* Featured Study Card */
 .featured-notes-list {
   display: flex;
   flex-direction: column;
@@ -281,7 +487,7 @@ onMounted(async () => {
   border-radius: 26px;
   overflow: hidden;
   display: grid;
-  grid-template-columns: 1.05fr 1.15fr;
+  grid-template-columns: 1.08fr 1.12fr;
   cursor: pointer;
   transition: transform 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
 }
@@ -294,25 +500,25 @@ onMounted(async () => {
 
 .featured-note-thumb {
   position: relative;
-  min-height: 250px;
   background-color: #0b0b0b;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 10px;
+  padding: 12px;
 }
 
 .featured-note-thumb img {
   width: 100%;
-  height: 100%;
+  height: auto;
   object-fit: contain;
   display: block;
+  border-radius: 14px;
   transition: transform 0.45s ease;
 }
 
 .featured-note-card:hover .featured-note-thumb img {
-  transform: scale(1.03);
+  transform: scale(1.02);
 }
 
 .featured-note-body {
@@ -338,11 +544,55 @@ onMounted(async () => {
   font-size: var(--font-size-body-sm);
 }
 
-.featured-cta {
-  width: fit-content;
-  min-width: 190px;
+.featured-note-body :deep(strong),
+.reader-lead :deep(strong),
+.reader-section :deep(strong),
+.reader-callout :deep(strong),
+.reader-bullets :deep(strong) {
+  color: var(--text-primary);
+  font-weight: var(--font-weight-semibold);
 }
 
+.reader-section :deep(code) {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.9em;
+  color: var(--text-primary);
+}
+
+.featured-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.featured-cta {
+  width: fit-content;
+}
+
+.devto-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: var(--btn-solid-bg);
+  color: var(--btn-solid-text);
+  text-decoration: none;
+  font-size: var(--font-size-body-xs);
+  font-weight: var(--font-weight-semibold);
+  transition: all 0.2s ease;
+}
+
+.devto-link-btn:hover {
+  background: var(--btn-solid-hover);
+  transform: translateY(-1px);
+}
+
+/* Dev.to Grid */
 .blog-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
@@ -385,6 +635,7 @@ onMounted(async () => {
 }
 
 .blog-thumb {
+  position: relative;
   width: 100%;
   height: 165px;
   overflow: hidden;
@@ -461,7 +712,7 @@ onMounted(async () => {
   background-color: var(--bg-pill);
 }
 
-/* Long-Form Article Reader View */
+/* Reader View (Proportional Cover + Visual Charts) */
 .study-reader-card {
   background-color: var(--bg-card);
   border: 1px solid var(--border-card);
@@ -472,8 +723,15 @@ onMounted(async () => {
   gap: 24px;
 }
 
+.reader-top-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
 .back-btn {
-  align-self: flex-start;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -495,8 +753,7 @@ onMounted(async () => {
 
 .reader-cover {
   width: 100%;
-  max-height: 360px;
-  border-radius: 20px;
+  border-radius: 22px;
   overflow: hidden;
   border: 1px solid var(--border-card);
   background-color: #0b0b0b;
@@ -504,8 +761,7 @@ onMounted(async () => {
 
 .reader-cover img {
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
   display: block;
 }
 
@@ -522,7 +778,7 @@ onMounted(async () => {
   font-weight: var(--font-weight-semibold);
   line-height: 1.24;
   margin: 0;
-  max-width: 34ch;
+  max-width: 36ch;
 }
 
 .reader-lead {
@@ -562,22 +818,248 @@ onMounted(async () => {
   border-radius: 16px;
   background: var(--accent-soft);
   border: 1px solid var(--accent-border);
-  color: var(--text-primary);
+  color: var(--text-secondary);
   font-size: var(--font-size-body-sm);
   line-height: 1.65;
   max-width: 72ch;
 }
 
-.code-block-wrapper {
+/* Visual Diagrams */
+.visual-diagram-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
   margin: 6px 0;
-  border-radius: 16px;
+}
+
+.diagram-box {
+  background: var(--bg-elevated-subtle);
+  border: 1px solid var(--border-card);
+  border-radius: 18px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.diagram-box--highlight {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+.diagram-kicker {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+}
+
+.highlight-text {
+  color: var(--accent-text);
+}
+
+.layer-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.layer-bar {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--bg-card);
+  border: 1px dashed var(--border-card);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.domain-slices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.slice-col {
+  background: var(--bg-card);
+  border: 1px solid var(--accent-border);
+  border-radius: 10px;
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.slice-col strong {
+  color: var(--text-primary);
+  font-size: 12px;
+}
+
+.flow-steps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 0;
+}
+
+.flow-node {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.flow-arrow {
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
+.flow-arrow.warn {
+  color: var(--text-muted);
+}
+
+.diagram-caption {
+  font-size: 12.5px !important;
+  line-height: 1.45 !important;
+  color: var(--text-muted) !important;
+}
+
+/* Metrics Comparative Bar Chart */
+.metrics-chart-card {
+  background: var(--bg-elevated-subtle);
+  border: 1px solid var(--border-card);
+  border-radius: 20px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: 6px 0;
+}
+
+.metrics-chart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.metrics-chart-title {
+  color: var(--text-primary);
+  font-size: var(--font-size-body-sm);
+  font-weight: 700;
+}
+
+.metrics-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.dot-mono,
+.fill-mono {
+  background-color: #6e7681;
+}
+
+.dot-mod,
+.fill-mod {
+  background-color: #f28705;
+}
+
+.dot-micro,
+.fill-micro {
+  background-color: #3b82f6;
+}
+
+.metrics-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.metric-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.metric-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.metric-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.bar-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bar-track {
+  flex: 1;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.bar-val {
+  width: 38px;
+  text-align: right;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Concise Code Blocks */
+.code-block-wrapper {
+  margin: 4px 0;
+  border-radius: 14px;
   overflow: hidden;
   border: 1px solid #2b2b2b;
   background-color: #0e0e0e;
 }
 
 .code-block-header {
-  padding: 10px 16px;
+  padding: 8px 14px;
   background-color: #171717;
   border-bottom: 1px solid #292929;
   color: #a8b0b8;
@@ -587,11 +1069,11 @@ onMounted(async () => {
 
 .code-block-pre {
   margin: 0;
-  padding: 18px;
+  padding: 14px 16px;
   overflow-x: auto;
   color: #e6edf3;
-  font-size: 13px;
-  line-height: 1.6;
+  font-size: 12.5px;
+  line-height: 1.55;
 }
 
 .code-block-pre code {
@@ -652,11 +1134,9 @@ onMounted(async () => {
 }
 
 @media (max-width: 900px) {
-  .featured-note-card {
+  .featured-note-card,
+  .visual-diagram-grid {
     grid-template-columns: 1fr;
-  }
-  .featured-note-thumb {
-    min-height: 200px;
   }
   .blog-grid {
     grid-template-columns: 1fr;

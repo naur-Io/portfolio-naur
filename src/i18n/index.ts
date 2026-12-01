@@ -90,7 +90,8 @@ export const messages = {
     blogsModal: {
       obsidianSection: 'Technical Study Notes',
       devtoSection: 'Published Articles (Dev.to)',
-      readNote: 'Read study note',
+      readNote: 'Open interactive study',
+      viewOnDevto: 'Read on DEV.to',
       readArticle: 'Read article',
       backToList: 'Back to studies & articles',
       loading: 'Loading articles...',
@@ -200,7 +201,8 @@ export const messages = {
     blogsModal: {
       obsidianSection: 'Notas de Estudo Técnico',
       devtoSection: 'Artigos Publicados (Dev.to)',
-      readNote: 'Ler nota de estudo',
+      readNote: 'Abrir estudo interativo',
+      viewOnDevto: 'Ler no DEV.to',
       readArticle: 'Ler artigo',
       backToList: 'Voltar para estudos e artigos',
       loading: 'Carregando artigos...',

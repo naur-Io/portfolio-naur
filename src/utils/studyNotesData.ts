@@ -11,10 +11,23 @@ export interface StudyCodeBlock {
   code: string
 }
 
+export interface StudyMetricRow {
+  metric: string
+  monolith: number
+  modular: number
+  microservices: number
+}
+
 export interface StudySection {
   heading: string
   paragraphs: string[]
   callout?: string
+  diagramType?: 'partitioning' | 'network-flow'
+  metricsChart?: {
+    title: string
+    legend: [string, string, string]
+    rows: StudyMetricRow[]
+  }
   codeBlocks?: StudyCodeBlock[]
   table?: StudyTable
   bullets?: string[]
@@ -27,6 +40,7 @@ export interface StudyNote {
   tag: string
   readTime: string
   image: string
+  externalUrl?: string
   title: string
   summary: string
   sections: StudySection[]
@@ -41,402 +55,205 @@ export const getStudyNotesData = (): StudyNote[] => {
       isNew: true,
       date: isPt ? 'Dez 2026' : 'Dec 2026',
       tag: isPt ? 'Arquitetura de Software' : 'Software Architecture',
-      readTime: isPt ? '12 min de leitura' : '12 min read',
+      readTime: isPt ? '10 min de leitura' : '10 min read',
       image: architectureCover,
+      externalUrl: 'https://dev.to/naur_io/monolith-modular-vs-microservices-1kgn',
       title: isPt
-        ? 'Monolito vs. Monolito Modular vs. Microsserviços: Trade-offs, Fronteiras de Domínio e Evolução na Prática'
-        : 'Monolith vs. Modular Monolith vs. Microservices: Trade-offs, Domain Boundaries, and Practical Evolution',
+        ? 'Monolito vs. Monolito Modular vs. Microsserviços: Trade-offs e Fronteiras de Domínio'
+        : 'Monolith vs. Modular Monolith vs. Microservices: Trade-offs and Domain Boundaries',
       summary: isPt
-        ? 'Um estudo completo sobre como organizar domínios de negócio (Pedidos, Pagamento e Estoque), por que toda decisão arquitetural cobra um preço e como evoluir do acoplamento até sistemas distribuídos sem cair na armadilha do monolito distribuído.'
-        : 'An in-depth practical study on organizing business domains (Orders, Payments, and Inventory), why every architectural style carries a price tag, and how to evolve cleanly without falling into the distributed monolith trap.',
+        ? 'Estudo visual e prático sobre como organizar domínios de negócio (<strong>Pedidos, Pagamento e Estoque</strong>), por que toda decisão arquitetural cobra um preço e como evoluir sistemas com segurança.'
+        : 'A visual, practical study on organizing business domains (<strong>Orders, Payments, and Inventory</strong>), why every architectural style carries a price tag, and how to evolve systems safely.',
       sections: isPt
         ? [
             {
-              heading: '1. Arquitetura não é desenhar caixas — é gerenciar Trade-offs',
+              heading: '1. Arquitetura como Gestão Consciente de Trade-offs',
               paragraphs: [
-                'Como destacam Mark Richards e Neal Ford em Fundamentos da Arquitetura de Software, arquitetura não consiste em produzir diagramas bonitos, mas em tomar decisões estruturais caras de reverter: onde os dados vivem, como os módulos conversam e quais fronteiras protegem o domínio de negócio ao longo dos anos.',
-                'Não existe estilo arquitetural sem desvantagens. O papel de quem projeta software não é buscar uma bala de prata, e sim tornar os trade-offs explícitos — equilibrando simplicidade operacional, velocidade do time, acoplamento, latência e escalabilidade de acordo com o momento real do produto.'
+                'Como destacam Mark Richards e Neal Ford em <strong>Fundamentos da Arquitetura de Software</strong>, arquitetar um sistema não consiste em desenhar caixas bonitas, mas em <strong>tomar decisões estruturais difíceis e caras de reverter</strong>: onde os dados vivem, como os módulos se comunicam e quais fronteiras protegem o negócio.',
+                '<strong>Não existe arquitetura sem desvantagens.</strong> O papel de quem projeta software não é buscar uma solução perfeita, mas tornar os trade-offs visíveis para equilibrar <strong>simplicidade operacional, velocidade de entrega, acoplamento e escalabilidade</strong> de acordo com a realidade do time.'
               ],
               callout:
-                'Dica prática: traduza decisões técnicas em impacto real. Em vez de dizer apenas "microsserviços adicionam latência de rede", pense: "cada checkout ganha saltos extras na rede e exige compensação de falhas, em troca de permitir que múltiplos times façam deploy de Pagamentos e Estoque de forma totalmente independente".'
+                '<strong>Regra de ouro para decisões técnicas:</strong> traduza escolhas de arquitetura em impacto real. Microsserviços adicionam saltos de rede e compensação de falhas em troca de permitir que <strong>múltiplos times façam deploy de forma independente</strong>.'
             },
             {
               heading: '2. Particionamento Técnico vs. Particionamento por Domínio',
               paragraphs: [
-                'Antes mesmo de discutir servidores ou contêineres, a decisão mais decisiva acontece dentro do próprio código: como particionamos responsabilidades.',
-                'No particionamento técnico tradicional, agrupamos arquivos pela camada tecnológica: pastas controllers/, services/ e repositories/. Embora intuitivo em projetos pequenos, adicionar ou alterar uma regra de estoque obriga o desenvolvedor a atravessar todas as camadas horizontais do projeto.',
-                'Já no particionamento por domínio, agrupamos o sistema em fatias verticais de negócio: tudo de pedidos junto, tudo de pagamento junto, tudo de estoque junto. Isso reduz o acoplamento eferente (fan-out — de quantos módulos eu dependo) e estabiliza o acoplamento aferente (fan-in — quem depende de mim), preparando o terreno tanto para um excelente Monolito Modular quanto para futuros serviços.'
-              ]
+                'Antes de separar servidores ou contêineres, a decisão mais importante acontece dentro do próprio repositório. No <strong>particionamento técnico</strong>, agrupamos arquivos por camada tecnológica (<code>controllers/</code>, <code>services/</code>, <code>repositories/</code>), o que obriga qualquer mudança de negócio a atravessar todo o projeto.',
+                'Já no <strong>particionamento por domínio</strong>, organizamos o código em <strong>fatias verticais de negócio</strong> (<code>pedidos/</code>, <code>pagamento/</code>, <code>estoque/</code>). Isso contém o impacto de alterações, reduz o <strong>acoplamento eferente (fan-out)</strong> e prepara o sistema tanto para um Monolito Modular sólido quanto para extrações futuras.'
+              ],
+              diagramType: 'partitioning'
             },
             {
-              heading: '3. Estágio 1 — O Monolito Tradicional (Acoplado)',
+              heading: '3. Comparativo Conciso no Código: As 3 Abordagens',
               paragraphs: [
-                'No monolito tradicional sem fronteiras claras, qualquer classe acessa tabelas de qualquer área diretamente. A criação de um pedido consulta a tabela de produtos, altera o estoque no braço, tenta cobrar o cartão e, se algo falhar no meio, precisa lembrar de desfazer queries manualmente.',
-                'O problema não é estar em um único deploy — o problema real é a ausência de fronteiras. Uma alteração inocente na tabela de estoque pode quebrar silenciosamente o faturamento ou o relatório financeiro.'
+                'No <strong>Monolito Tradicional</strong>, um único método mistura queries SQL de produtos, estoque e pedidos com rollback manual frágil. No <strong>Monolito Modular</strong>, cada domínio é dono exclusivo das suas tabelas e conversa apenas por contratos em memória. Já em <strong>Microsserviços</strong>, cada domínio roda em seu próprio processo e banco isolado, comunicando-se via rede:'
               ],
               codeBlocks: [
                 {
-                  label: 'app.js — Monolito acoplado sem separação de domínio',
-                  code: `class ECommerceApp {
-  criarPedido(usuarioId, itens) {
-    const produto = db.query(\`SELECT * FROM produtos WHERE id = \${itens[0].id}\`);
-    if (produto.estoque < itens[0].qtd) throw new Error("Sem estoque");
-
-    db.query(\`UPDATE produtos SET estoque = estoque - \${itens[0].qtd}\`);
-
-    const pagamentoOk = this.processarCartao(usuarioId, produto.preco);
-    if (!pagamentoOk) {
-      // Rollback manual frágil e espalhado pela regra de pedido
-      db.query(\`UPDATE produtos SET estoque = estoque + \${itens[0].qtd}\`);
-      throw new Error("Pagamento falhou");
-    }
-
-    db.query(\`INSERT INTO pedidos (usuario, produto, status) VALUES (...)\`);
-    this.enviarEmail(usuarioId, "Pedido confirmado!");
-  }
+                  label: '1. Monolito Acoplado: queries cruzadas sem fronteira',
+                  code: `// Qualquer classe altera tabelas de outros domínios diretamente
+db.query("UPDATE produtos SET estoque = estoque - 1");
+if (!processarCartao(usuarioId)) {
+  db.query("UPDATE produtos SET estoque = estoque + 1"); // rollback manual frágil
 }`
-                }
-              ]
-            },
-            {
-              heading: '4. Estágio 2 — O Monolito Modular ("Modular Monolith First")',
-              paragraphs: [
-                'O Monolito Modular mantém a simplicidade operacional de um único processo e um único pipeline de deploy, mas impõe fronteiras rígidas por domínio. Cada módulo é o único dono das suas tabelas: o módulo de Pedidos jamais faz UPDATE direto na tabela de Estoque — ele conversa exclusivamente através da interface pública do módulo Estoque.',
-                'Como a comunicação acontece por chamadas diretas em memória dentro do mesmo processo, não há serialização HTTP, não há timeout de rede e continuamos contando com transações locais rápidas e previsíveis.'
-              ],
-              codeBlocks: [
+                },
                 {
-                  label: 'Estrutura por domínio + fronteiras explícitas em memória',
-                  code: `// Estrutura vertical por domínio:
-// src/
-// ├── pedidos/   (pedido.service.js, pedido.repository.js)
-// ├── pagamento/ (pagamento.service.js, pagamento.repository.js)
-// └── estoque/   (estoque.service.js, estoque.repository.js)
-
-// pedidos/pedido.service.js
-const EstoqueService = require('../estoque/estoque.service');
-const PagamentoService = require('../pagamento/pagamento.service');
-
-class PedidoService {
-  async criarPedido(usuarioId, itens) {
-    // Chamada em memória via contrato explícito do módulo
-    await EstoqueService.reservar(itens);
-
-    try {
-      await PagamentoService.cobrar(usuarioId, this.calcularTotal(itens));
-    } catch (erro) {
-      await EstoqueService.liberar(itens); // Compensação limpa no mesmo processo
-      throw erro;
-    }
-
-    return this.repository.salvar({ usuarioId, itens, status: 'confirmado' });
-  }
-}
-
-// estoque/estoque.service.js
-class EstoqueService {
-  async reservar(itens) {
-    // Somente este módulo toca na tabela de estoque
-    return this.repository.decrementar(itens);
-  }
-}`
-                }
-              ]
-            },
-            {
-              heading: '5. Estágio 3 — Microsserviços, Lei de Conway e Maturidade Operacional',
-              paragraphs: [
-                'Em uma arquitetura de Microsserviços verdadeira, cada domínio torna-se uma aplicação autônoma com seu próprio código, seu próprio pipeline de deploy e, crucialmente, seu próprio banco de dados exclusivo (pedidos_db, pagto_db, estoque_db). Quando dois serviços compartilham o mesmo banco físico e as mesmas tabelas, você perde a deployabilidade independente e cria um monolito distribuído.',
-                'Isso reflete diretamente a Lei de Conway: a arquitetura de um sistema espelha a estrutura de comunicação da organização. Na Amazon, o famoso API Mandate de 2002 proibiu acesso direto a bancos de outros times, permitindo que pequenas equipes autônomas (two-pizza teams) evoluíssem e publicassem serviços em ritmos completamente independentes.',
-                'Para organizações de porte médio (20 a 50 pessoas) que buscam deploys separados por área sem administrar dezenas de bancos e malhas complexas, existe ainda o meio-termo pragmático da Arquitetura Baseada em Serviços: poucos serviços de granularidade maior (ex: 4 a 6 domínios) com schemas bem isolados.'
-              ],
-              codeBlocks: [
+                  label: '2. Monolito Modular: contratos explícitos em memória (1 deploy)',
+                  code: `// Pedidos nunca toca na tabela de Estoque; usa a interface do módulo
+await EstoqueService.reservar(itens);
+await PagamentoService.cobrar(usuarioId, total); // chamada local rápida (ACID)`
+                },
                 {
-                  label: 'servico-pedido/index.js — Comunicação distribuída via rede',
-                  code: `// Topologia independente:
-// [Serviço Pedido :3001 (pedidos_db)] ──▶ [Serviço Pagamento :3002 (pagto_db)]
-//                                     ──▶ [Serviço Estoque   :3003 (estoque_db)]
-
-app.post('/pedidos', async (req, res) => {
-  const { usuarioId, itens } = req.body;
-
-  const estoqueOk = await fetch('http://servico-estoque:3003/reservar', {
-    method: 'POST',
-    body: JSON.stringify({ itens })
-  });
-  if (!estoqueOk.ok) return res.status(400).send("Sem estoque");
-
-  const pagamento = await fetch('http://servico-pagamento:3002/cobrar', {
-    method: 'POST',
-    body: JSON.stringify({ usuarioId, valor: 199.90 })
-  });
-  if (!pagamento.ok) {
-    // Em rede, até essa chamada compensatória pode sofrer timeout!
-    await fetch('http://servico-estoque:3003/liberar', {
-      method: 'POST',
-      body: JSON.stringify({ itens })
-    });
-    return res.status(400).send("Pagamento falhou");
-  }
-
-  await pedidosDb.salvar({ usuarioId, itens, status: 'confirmado' });
-  res.json({ sucesso: true });
-});`
+                  label: '3. Microsserviços: processos e bancos isolados via rede (N deploys)',
+                  code: `// Cada serviço tem seu próprio banco (pedidos_db, pagto_db, estoque_db)
+await fetch("http://estoque-svc:3003/reservar", { method: "POST", body });
+await fetch("http://pagto-svc:3002/cobrar", { method: "POST", body }); // sujeito a timeout`
                 }
               ]
             },
             {
-              heading: '6. Comparativo Direto das Três Arquiteturas',
+              heading: '4. Gráfico de Trade-offs e Comparativo Estrutural',
               paragraphs: [
-                'Colocar as três abordagens lado a lado deixa claro por que o Monolito Modular entrega organização arquitetural mantendo custo operacional enxuto, enquanto Microsserviços trocam simplicidade técnica por escala organizacional e elástica:'
+                'Quando dois serviços separados compartilham as mesmas tabelas físicas, perde-se o deploy independente e surge o anti-padrão do <strong>monolito distribuído</strong>. Pela <strong>Lei de Conway</strong>, microsserviços reais exigem squads autônomos e alta maturidade de DevOps, CI/CD e observabilidade.'
               ],
+              metricsChart: {
+                title: 'Intensidade por Dimensão Arquitetural (0 a 100%)',
+                legend: ['Monolito Acoplado', 'Monolito Modular', 'Microsserviços'],
+                rows: [
+                  { metric: 'Simplicidade Operacional e Deploy', monolith: 92, modular: 90, microservices: 28 },
+                  { metric: 'Isolamento e Fronteiras de Domínio', monolith: 18, modular: 84, microservices: 96 },
+                  { metric: 'Escala Elástica por Domínio', monolith: 22, modular: 30, microservices: 95 },
+                  { metric: 'Custo de Rede, Observabilidade e Infra', monolith: 15, modular: 18, microservices: 92 }
+                ]
+              },
               table: {
-                headers: [
-                  'Dimensão',
-                  'Monolito Tradicional',
-                  'Monolito Modular',
-                  'Microsserviços'
-                ],
+                headers: ['Dimensão', 'Monolito Tradicional', 'Monolito Modular', 'Microsserviços'],
                 rows: [
                   ['Unidades de Deploy', '1 (único)', '1 (único)', 'N (um por serviço)'],
-                  [
-                    'Banco de Dados',
-                    'Compartilhado, sem fronteira',
-                    'Compartilhado, com donos claros por módulo',
-                    'Um banco exclusivo por serviço'
-                  ],
-                  [
-                    'Comunicação Interna',
-                    'Chamada direta acoplada',
-                    'Em memória via contratos de módulo',
-                    'Rede (HTTP, gRPC, Mensageria)'
-                  ],
-                  ['Complexidade Operacional', 'Baixa', 'Baixa', 'Alta (CI/CD, Tracing, Infra)'],
-                  ['Escala de Times', 'Difícil (conflitos frequentes)', 'Média / Boa', 'Alta (squads autônomos)'],
-                  ['Escala de Infraestrutura', 'Bloco inteiro', 'Bloco inteiro', 'Granular por serviço'],
-                  ['Exposto ao Trade-off CAP?', 'Não (mesmo processo)', 'Não (mesmo processo)', 'Sim (partições e falhas parciais)']
+                  ['Banco de Dados', 'Compartilhado sem regras', 'Donos claros por módulo', '1 banco exclusivo por serviço'],
+                  ['Comunicação', 'Direta e acoplada', 'Em memória via interfaces', 'Rede (HTTP, gRPC, Filas)'],
+                  ['Escala de Times', 'Difícil', 'Boa', 'Alta (squads independentes)'],
+                  ['Sofre Trade-off CAP?', 'Não', 'Não', 'Sim (partições de rede)']
                 ]
               }
             },
             {
-              heading: '7. O Imposto da Rede: Teorema CAP, Sagas, Coreografia vs. Orquestração',
+              heading: '5. O Imposto da Rede: Teorema CAP, Sagas e Resiliência',
               paragraphs: [
-                'No momento em que trocamos uma chamada de método em memória por uma chamada de rede entre serviços, entramos no território das falhas parciais: o pacote pode demorar, cair ou processar no destino e perder a resposta no caminho de volta.',
-                'Diante de uma partição ou falha de rede, o Teorema CAP impõe uma escolha inevitável entre Consistência imediata (recusar a operação até que todos concordem) ou Disponibilidade (aceitar a requisição e convergir depois via consistência eventual). Para domínios financeiros estritos, consistência é inegociável; para carrinhos, feeds e notificações, disponibilidade com convergência assíncrona vence.'
+                'Trocar uma chamada em memória por uma chamada de rede introduz <strong>falhas parciais</strong>: a requisição pode chegar ao serviço de pagamento, cobrar o cliente e perder a resposta antes de confirmar o pedido. Diante de falhas de rede, o <strong>Teorema CAP</strong> obriga a escolher entre <strong>Consistência imediata (C)</strong> ou <strong>Disponibilidade com consistência eventual (A)</strong>.'
               ],
-              callout:
-                'No Monolito Modular, uma chamada entre PedidoService e PagamentoService roda na mesma memória: ela só falha se o processo inteiro cair. Não existe a "zona cinzenta" em que o pagamento cobrou o cliente na outra máquina, mas a rede caiu antes do pedido saber.',
+              diagramType: 'network-flow',
               bullets: [
-                'Saga Pattern: substitui transações ACID distribuídas por uma sequência de transações locais acompanhadas de transações compensatórias explícitas caso um passo posterior falhe.',
-                'Coreografia vs. Orquestração: na Coreografia (eventos via Kafka/RabbitMQ), cada serviço reage de forma autônoma aos eventos publicados; na Orquestração, um coordenador central conduz o fluxo condicional e centraliza a visibilidade de estado e compensações.',
-                'Circuit Breaker: interrompe temporariamente chamadas para um serviço degradado (fail-fast), impedindo que filas de threads travem todo o ecossistema em cascata.',
-                'Idempotência em Mensageria: como brokers operam majoritariamente em entrega at-least-once, todo consumidor precisa processar a mesma mensagem repetida (via chave de idempotência) sem cobrar ou debitar o cliente duas vezes.'
+                '<strong>Saga Pattern:</strong> divide fluxos distribuídos em transações locais sequenciais acompanhadas de <strong>transações compensatórias</strong> caso uma etapa posterior falhe.',
+                '<strong>Coreografia vs. Orquestração:</strong> na <strong>Coreografia</strong> (eventos em Kafka/RabbitMQ), serviços reagem de forma autônoma; na <strong>Orquestração</strong>, um coordenador central gerencia o estado e os rollbacks.',
+                '<strong>Circuit Breaker e Idempotência:</strong> o Circuit Breaker interrompe chamadas para serviços degradados (<em>fail-fast</em>), enquanto chaves de <strong>idempotência</strong> evitam cobranças duplicadas em filas <em>at-least-once</em>.'
               ]
             },
             {
-              heading: '8. Guia de Decisão: Quando Usar Cada Uma?',
+              heading: '6. Quando Escolher Cada Estilo?',
               paragraphs: [
-                'Começar um sistema inédito diretamente em microsserviços raramente compensa por um motivo pragmático: no início do produto, ainda não conhecemos com precisão as fronteiras reais do domínio. Errar o corte de um módulo dentro de um Monolito Modular custa mover pastas e refatorar interfaces; errar fronteiras em Microsserviços custa migrar dados entre bancos em produção, versionar contratos de rede e coordenar deploys entre múltiplos repositórios.'
+                'Começar um sistema novo diretamente em microsserviços raramente compensa porque <strong>as fronteiras certas do domínio ainda não são conhecidas no início</strong>. Ajustar um módulo em um Monolito Modular é uma refatoração rápida; corrigir fronteiras erradas em Microsserviços exige migração de bancos e coordenação entre repositórios.'
               ],
               bullets: [
-                'Monolito Tradicional: útil apenas para protótipos descartáveis, provas de conceito rápidas e scripts internos de curtíssimo ciclo.',
-                'Monolito Modular (Ponto de Partida Recomendado): escolha ideal para novos produtos, startups e times pequenos ou médios. Garante código limpo por domínio, testes rápidos e zero sobrecarga prematura de rede.',
-                'Microsserviços: justificados quando há evidência concreta de gargalos assimétricos de escala (ex: busca recebe 1.000x mais carga que faturamento), múltiplos squads precisando fazer deploy em ritmos independentes e maturidade sólida de DevOps, CI/CD e observabilidade (logs estruturados, métricas e distributed tracing).'
+                '<strong>Monolito Tradicional:</strong> indicado apenas para protótipos rápidos, provas de conceito e MVPs descartáveis.',
+                '<strong>Monolito Modular (Escolha Recomendada):</strong> melhor ponto de partida para a maioria dos produtos. Entrega <strong>fronteiras limpas de domínio</strong> e transações locais sem pagar cedo demais a complexidade distribuída.',
+                '<strong>Microsserviços:</strong> ideais quando há necessidade comprovada de <strong>escalar times autônomos ou infraestrutura de forma assimétrica</strong>, apoiados por CI/CD maduro e tracing distribuído.'
               ]
             }
           ]
         : [
             {
-              heading: '1. Architecture Is Not Drawing Boxes — It Is Managing Trade-offs',
+              heading: '1. Architecture as Deliberate Trade-off Management',
               paragraphs: [
-                'As Mark Richards and Neal Ford emphasize in Fundamentals of Software Architecture, software architecture is not about drawing pretty diagrams — it is the art of making structural decisions that are expensive to reverse later: where data lives, how modules communicate, and which boundaries protect business domains over years of change.',
-                'There is no architectural style without downsides. An architect’s job is never to hunt for a silver bullet, but to make trade-offs visible and deliberate — balancing operational simplicity, team velocity, coupling, latency, and scalability against the real constraints of the product.'
+                'As Mark Richards and Neal Ford highlight in <strong>Fundamentals of Software Architecture</strong>, software architecture is not about drawing clean boxes, it is about <strong>making structural decisions that are expensive to reverse</strong>: where data lives, how modules communicate, and which boundaries protect business domains.',
+                '<strong>Every architectural style carries trade-offs.</strong> Rather than chasing a silver bullet, effective engineering makes those trade-offs explicit across <strong>operational simplicity, delivery speed, coupling, and scalability</strong>.'
               ],
               callout:
-                'Practical framing: translate technical trade-offs into business impact. Instead of saying "microservices add network latency", frame it as: "checkout gains extra network hops and requires failure compensation, in exchange for letting Payments and Inventory teams deploy on completely independent schedules."'
+                '<strong>Practical rule of thumb:</strong> frame architecture choices around real impact. Microservices add network hops and failure compensation in exchange for letting <strong>autonomous squads deploy on independent schedules</strong>.'
             },
             {
               heading: '2. Technical Partitioning vs. Domain Partitioning',
               paragraphs: [
-                'Long before splitting containers or servers, the most consequential boundary decision happens inside the codebase itself: how responsibilities are partitioned.',
-                'Traditional technical partitioning groups files by technical layer: controllers/, services/, and repositories/. While familiar in small apps, changing an inventory rule forces developers to touch files across every horizontal layer.',
-                'Domain partitioning organizes the codebase into vertical business slices: everything related to orders together, payments together, inventory together. Containing changes inside vertical slices lowers efferent coupling (fan-out) and stabilizes afferent coupling (fan-in), laying the foundation for both a clean Modular Monolith and future service extraction.'
-              ]
+                'Before splitting containers, the most impactful boundary decision happens inside the repository. <strong>Technical partitioning</strong> groups code by layer (<code>controllers/</code>, <code>services/</code>, <code>repositories/</code>), forcing every business change to touch all horizontal folders.',
+                '<strong>Domain partitioning</strong> organizes code into <strong>vertical business slices</strong> (<code>orders/</code>, <code>payments/</code>, <code>inventory/</code>). Isolating capabilities lowers <strong>efferent coupling (fan-out)</strong> and creates clean seams for a Modular Monolith or future service extraction.'
+              ],
+              diagramType: 'partitioning'
             },
             {
-              heading: '3. Stage 1 — The Traditional Coupled Monolith',
+              heading: '3. Concise Code Comparison Across the 3 Styles',
               paragraphs: [
-                'In an unstructured monolith without domain boundaries, any class queries and mutates any database table directly. Creating an order reads the products table, decrements stock inline, charges the card, and manually runs compensating SQL if payment fails.',
-                'The core problem here is not the single deployment artifact — it is the absence of boundaries. A seemingly harmless tweak to inventory columns can silently break billing or checkout.'
+                'In a <strong>Traditional Monolith</strong>, a single method mixes raw SQL across products, stock, and orders with fragile manual rollbacks. In a <strong>Modular Monolith</strong>, each domain owns its tables and communicates via in-memory contracts. In <strong>Microservices</strong>, each domain runs its own process and private database over the network:'
               ],
               codeBlocks: [
                 {
-                  label: 'app.js — Coupled monolith mixing domains and raw queries',
-                  code: `class ECommerceApp {
-  createOrder(userId, items) {
-    const product = db.query(\`SELECT * FROM products WHERE id = \${items[0].id}\`);
-    if (product.stock < items[0].qty) throw new Error("Out of stock");
-
-    db.query(\`UPDATE products SET stock = stock - \${items[0].qty}\`);
-
-    const paymentOk = this.chargeCard(userId, product.price);
-    if (!paymentOk) {
-      // Fragile manual rollback leaked into order logic
-      db.query(\`UPDATE products SET stock = stock + \${items[0].qty}\`);
-      throw new Error("Payment failed");
-    }
-
-    db.query(\`INSERT INTO orders (user_id, product_id, status) VALUES (...)\`);
-    this.sendEmail(userId, "Order confirmed!");
-  }
+                  label: '1. Coupled Monolith: cross-domain SQL without boundaries',
+                  code: `// Any class mutates tables owned by other domains directly
+db.query("UPDATE products SET stock = stock - 1");
+if (!chargeCard(userId)) {
+  db.query("UPDATE products SET stock = stock + 1"); // fragile manual rollback
 }`
-                }
-              ]
-            },
-            {
-              heading: '4. Stage 2 — The Modular Monolith ("Modular Monolith First")',
-              paragraphs: [
-                'A Modular Monolith preserves the operational simplicity of a single deployable process while enforcing strict domain boundaries in code. Each module owns its tables exclusively: the Orders module never runs raw UPDATE statements on Inventory tables — it communicates strictly through Inventory’s public module interface.',
-                'Because cross-module calls happen in-memory inside the same OS process, there is zero HTTP serialization overhead, zero network timeout ambiguity, and full access to fast local ACID transactions.'
-              ],
-              codeBlocks: [
+                },
                 {
-                  label: 'Domain-sliced directories + explicit in-memory contracts',
-                  code: `// Vertical domain structure:
-// src/
-// ├── orders/    (order.service.js, order.repository.js)
-// ├── payments/  (payment.service.js, payment.repository.js)
-// └── inventory/ (inventory.service.js, inventory.repository.js)
-
-// orders/order.service.js
-const InventoryService = require('../inventory/inventory.service');
-const PaymentService = require('../payments/payment.service');
-
-class OrderService {
-  async createOrder(userId, items) {
-    // Direct in-memory call via explicit module boundary
-    await InventoryService.reserve(items);
-
-    try {
-      await PaymentService.charge(userId, this.calculateTotal(items));
-    } catch (err) {
-      await InventoryService.release(items); // Clean in-process compensation
-      throw err;
-    }
-
-    return this.repository.save({ userId, items, status: 'confirmed' });
-  }
-}
-
-// inventory/inventory.service.js
-class InventoryService {
-  async reserve(items) {
-    // Only this module mutates the inventory table
-    return this.repository.decrement(items);
-  }
-}`
-                }
-              ]
-            },
-            {
-              heading: '5. Stage 3 — Microservices, Conway’s Law, and Operational Maturity',
-              paragraphs: [
-                'In true Microservices, each domain becomes an independently deployable application with its own codebase, its own CI/CD pipeline, and — critically — its own private database (orders_db, payments_db, inventory_db). When services share a physical database schema, independent deployability vanishes and you end up with a distributed monolith.',
-                'This aligns directly with Conway’s Law: system design mirrors organizational communication structures. Amazon’s famous 2002 API Mandate forbade direct cross-team database reads, enabling autonomous two-pizza teams to build, scale, and deploy services at independent cadences.',
-                'For mid-sized engineering teams (20–50 engineers) seeking independent deployments per domain without managing dozens of tiny databases and service meshes, Service-Based Architecture offers a pragmatic middle ground: coarse-grained domain services (4–6 units) with isolated schemas.'
-              ],
-              codeBlocks: [
+                  label: '2. Modular Monolith: explicit in-memory contracts (1 deploy)',
+                  code: `// Orders never touches Inventory tables; calls public module contract
+await InventoryService.reserve(items);
+await PaymentService.charge(userId, total); // fast in-process ACID call`
+                },
                 {
-                  label: 'order-service/index.js — Network-distributed workflow',
-                  code: `// Independent topology:
-// [Order Service :3001 (orders_db)] ──▶ [Payment Service   :3002 (payments_db)]
-//                                   ──▶ [Inventory Service :3003 (inventory_db)]
-
-app.post('/orders', async (req, res) => {
-  const { userId, items } = req.body;
-
-  const stockOk = await fetch('http://inventory-service:3003/reserve', {
-    method: 'POST',
-    body: JSON.stringify({ items })
-  });
-  if (!stockOk.ok) return res.status(400).send("Out of stock");
-
-  const payment = await fetch('http://payment-service:3002/charge', {
-    method: 'POST',
-    body: JSON.stringify({ userId, amount: 199.90 })
-  });
-  if (!payment.ok) {
-    // Over a network, even this compensating call can time out!
-    await fetch('http://inventory-service:3003/release', {
-      method: 'POST',
-      body: JSON.stringify({ items })
-    });
-    return res.status(400).send("Payment failed");
-  }
-
-  await ordersDb.save({ userId, items, status: 'confirmed' });
-  res.json({ success: true });
-});`
+                  label: '3. Microservices: isolated processes & private DBs (N deploys)',
+                  code: `// Dedicated databases (orders_db, payments_db, inventory_db) over HTTP/Events
+await fetch("http://inventory-svc:3003/reserve", { method: "POST", body });
+await fetch("http://payment-svc:3002/charge", { method: "POST", body }); // network timeout risk`
                 }
               ]
             },
             {
-              heading: '6. Side-by-Side Architectural Comparison',
+              heading: '4. Visual Trade-off Profile & Structural Matrix',
               paragraphs: [
-                'Comparing all three styles makes the engineering trade-off crystal clear: a Modular Monolith captures domain modularity at low operational cost, whereas Microservices trade operational complexity for organizational autonomy and elastic scaling.'
+                'When separate services share physical database tables, independent deployability disappears and creates a <strong>distributed monolith</strong>. Following <strong>Conway’s Law</strong>, true microservices require autonomous squads and strong DevOps, CI/CD, and observability maturity.'
               ],
-              table: {
-                headers: [
-                  'Dimension',
-                  'Traditional Monolith',
-                  'Modular Monolith',
-                  'Microservices'
-                ],
+              metricsChart: {
+                title: 'Relative Score by Architectural Dimension (0 to 100%)',
+                legend: ['Coupled Monolith', 'Modular Monolith', 'Microservices'],
                 rows: [
-                  ['Deployment Units', '1 (single)', '1 (single)', 'N (one per service)'],
-                  [
-                    'Database Ownership',
-                    'Shared, no boundaries',
-                    'Shared DB, strict module ownership',
-                    'Dedicated database per service'
-                  ],
-                  [
-                    'Communication',
-                    'Direct coupled calls',
-                    'In-memory module interfaces',
-                    'Network (HTTP, gRPC, Messaging)'
-                  ],
-                  ['Operational Overhead', 'Low', 'Low', 'High (CI/CD, Tracing, Infra)'],
-                  ['Team Scaling', 'Hard (frequent merge friction)', 'Medium / Good', 'High (autonomous squads)'],
-                  ['Infrastructure Scaling', 'Whole application', 'Whole application', 'Per-service elasticity'],
-                  ['Exposed to CAP Trade-offs?', 'No (single process)', 'No (single process)', 'Yes (network partitions & partial failures)']
+                  { metric: 'Operational & Deployment Simplicity', monolith: 92, modular: 90, microservices: 28 },
+                  { metric: 'Domain Isolation & Clear Ownership', monolith: 18, modular: 84, microservices: 96 },
+                  { metric: 'Per-Domain Elastic Scaling', monolith: 22, modular: 30, microservices: 95 },
+                  { metric: 'Network, Infra & Observability Cost', monolith: 15, modular: 18, microservices: 92 }
+                ]
+              },
+              table: {
+                headers: ['Dimension', 'Traditional Monolith', 'Modular Monolith', 'Microservices'],
+                rows: [
+                  ['Deployments', '1 (single)', '1 (single)', 'N (one per service)'],
+                  ['Database', 'Shared without boundaries', 'Strict module ownership', 'Dedicated DB per service'],
+                  ['Communication', 'Direct & coupled', 'In-memory contracts', 'Network (HTTP, gRPC, Queues)'],
+                  ['Team Scaling', 'Hard', 'Good', 'High (autonomous squads)'],
+                  ['CAP Trade-offs?', 'No', 'No', 'Yes (network partitions)']
                 ]
               }
             },
             {
-              heading: '7. Paying the Network Tax: CAP Theorem, Sagas, Choreography vs. Orchestration',
+              heading: '5. Paying the Network Tax: CAP Theorem, Sagas, and Resilience',
               paragraphs: [
-                'Replacing an in-memory function call with a network call introduces partial failure modes: packets drop, latency spikes, or a target service commits work while the HTTP response is lost on the way back.',
-                'Whenever network partitions happen across a multi-service workflow, the CAP Theorem forces a choice between strong Consistency (rejecting operations until nodes agree) and Availability (accepting writes and reconciling via eventual consistency).'
+                'Replacing an in-memory call with a network call introduces <strong>partial failures</strong>: a payment service may charge a card while the HTTP response drops on the way back. Under network partitions, the <strong>CAP Theorem</strong> forces a choice between <strong>immediate Consistency (C)</strong> and <strong>Availability with eventual consistency (A)</strong>.'
               ],
-              callout:
-                'Inside a Modular Monolith, calling PaymentService from OrderService happens in the same memory space: it only fails if the whole process crashes. There is no gray zone where the customer was charged on another machine while the network dropped before Orders found out.',
+              diagramType: 'network-flow',
               bullets: [
-                'Saga Pattern: replaces distributed ACID transactions with sequenced local transactions paired with explicit compensating actions whenever a downstream step fails.',
-                'Choreography vs. Orchestration: in Choreography (event brokers like Kafka/RabbitMQ), services react autonomously to domain events; in Orchestration, a central coordinator directs conditional steps, retries, and rollbacks with clear state visibility.',
-                'Circuit Breaker: trips open on slow or failing downstream services (fail-fast) so thread pools do not saturate and cascade failures across the platform.',
-                'Idempotency: because message brokers typically guarantee at-least-once delivery, every consumer must safely handle duplicate events (via idempotency keys) without double-charging users.'
+                '<strong>Saga Pattern:</strong> replaces distributed ACID transactions with local steps paired with <strong>compensating transactions</strong> when downstream steps fail.',
+                '<strong>Choreography vs. Orchestration:</strong> <strong>Choreography</strong> reacts autonomously to broker events (Kafka/RabbitMQ), while <strong>Orchestration</strong> centralizes workflow state and rollbacks.',
+                '<strong>Circuit Breaker & Idempotency:</strong> Circuit Breakers fail fast on degraded dependencies, while <strong>idempotency keys</strong> prevent double-charging on <em>at-least-once</em> message retries.'
               ]
             },
             {
-              heading: '8. Decision Guide: Which Style Should You Pick?',
+              heading: '6. When to Choose Each Style',
               paragraphs: [
-                'Greenfield systems rarely belong in microservices on day one for a simple reason: domain boundaries are still being discovered. Drawing a wrong module seam inside a Modular Monolith is an afternoon refactor; drawing wrong service boundaries across microservices means cross-database migrations, API versioning, and multi-repo coordination.'
+                'Starting greenfield products in microservices rarely pays off because <strong>true domain seams are still unknown early on</strong>. Adjusting module boundaries inside a Modular Monolith is a fast refactor; fixing wrong service boundaries across microservices demands cross-database migrations.'
               ],
               bullets: [
-                'Traditional Monolith: reserved for disposable prototypes, hackathons, or tiny short-lived internal scripts.',
-                'Modular Monolith (Recommended Default): the strongest starting point for new products, startups, and small-to-medium teams — delivering domain clarity and fast iteration without premature distributed systems tax.',
-                'Microservices: earned when concrete forces appear — asymmetric scaling bottlenecks (e.g., search traffic 1,000x higher than billing), large multi-squad organizations needing independent release velocity, and mature DevOps/observability foundations (structured logs, metrics, and distributed tracing).'
+                '<strong>Traditional Monolith:</strong> best kept for quick prototypes, hackathons, and disposable MVPs.',
+                '<strong>Modular Monolith (Recommended Default):</strong> ideal starting point for most systems, delivering <strong>strict domain boundaries</strong> and local ACID transactions without premature network tax.',
+                '<strong>Microservices:</strong> earned when concrete forces appear, such as <strong>asymmetric scaling bottlenecks or large multi-squad autonomy</strong> backed by mature CI/CD and distributed tracing.'
               ]
             }
           ]
