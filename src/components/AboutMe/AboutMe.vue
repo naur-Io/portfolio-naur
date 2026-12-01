@@ -89,7 +89,7 @@ const handleSkillTouchEnd = () => {
     <div class="about-grid">
       <!-- Left Col -->
       <div class="about-column-left">
-        <!-- Story Card (apenas Sobre Mim expandido, sem O que faço atualmente) -->
+        <!-- Story Card -->
         <div class="about-card story-card">
           <div class="card-top-row">
             <h2 class="about-title">{{ $t("aboutMe.title") }}</h2>
@@ -102,9 +102,8 @@ const handleSkillTouchEnd = () => {
               v-for="(paragraph, idx) in data.storyParagraphs"
               :key="idx"
               class="story-text"
-            >
-              {{ paragraph }}
-            </p>
+              v-html="paragraph"
+            ></p>
           </div>
         </div>
 
@@ -178,9 +177,7 @@ const handleSkillTouchEnd = () => {
               <h4 class="skill-title">
                 {{ data.skills[currentSkill].title }}
               </h4>
-              <p class="skill-desc">
-                {{ data.skills[currentSkill].desc }}
-              </p>
+              <p class="skill-desc" v-html="data.skills[currentSkill].desc"></p>
             </div>
           </div>
 
@@ -259,22 +256,20 @@ const handleSkillTouchEnd = () => {
           </div>
         </div>
 
-        <!-- Card Contato Expandido (ocupando toda a área inferior sem as fotos) -->
-        <div class="about-card contact-card-expanded">
-          <div class="contact-expanded-body">
+        <!-- Card Contato (largura total da coluna, altura proporcional sem esticar) -->
+        <div class="about-card contact-card-compact">
+          <div class="contact-compact-body">
             <h3 class="contact-title">{{ $t("contact.anyIdeas") }}</h3>
-            <p class="contact-expanded-desc">
-              {{ data.contactSubtitle }}
-            </p>
+            <p class="contact-compact-desc" v-html="data.contactSubtitle"></p>
           </div>
 
-          <div class="contact-expanded-footer">
+          <div class="contact-compact-actions">
             <span class="contact-email-pill">ruanrickelmeramos@gmail.com</span>
             <button type="button" class="copy-email-btn" @click="contactMe">
               <span>{{ contactMessage || $t("contact.contactMe") }}</span>
               <svg
-                width="16"
-                height="16"
+                width="15"
+                height="15"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -318,7 +313,7 @@ const handleSkillTouchEnd = () => {
   display: flex;
   flex-direction: row;
   gap: 24px;
-  align-items: stretch;
+  align-items: flex-start;
 }
 
 .about-column-left,
@@ -396,6 +391,13 @@ const handleSkillTouchEnd = () => {
   font-size: var(--font-size-body-md);
 }
 
+.story-text :deep(strong),
+.skill-desc :deep(strong),
+.contact-compact-desc :deep(strong) {
+  color: var(--text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
 /* Experience & Certifications Lists */
 .experience-list,
 .cert-list {
@@ -450,7 +452,7 @@ const handleSkillTouchEnd = () => {
 
 /* Skills Carousel with Arrows */
 .skills-card {
-  min-height: 250px;
+  min-height: 240px;
   justify-content: space-between;
   position: relative;
 }
@@ -510,7 +512,7 @@ const handleSkillTouchEnd = () => {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 22px;
+  margin-top: 20px;
   padding-top: 16px;
   border-top: 1px solid var(--border-subtle);
 }
@@ -593,19 +595,18 @@ const handleSkillTouchEnd = () => {
   object-fit: contain;
 }
 
-/* Expanded Contact Card (Full Width of Right Column) */
-.contact-card-expanded {
-  flex: 1;
+/* Proportional Full-Width Contact Card */
+.contact-card-compact {
+  flex: 0 0 auto;
   width: 100%;
-  min-height: 230px;
-  justify-content: space-between;
-  gap: 24px;
+  padding: 24px 28px;
+  gap: 18px;
 }
 
-.contact-expanded-body {
+.contact-compact-body {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
 }
 
 .contact-title {
@@ -616,24 +617,27 @@ const handleSkillTouchEnd = () => {
   margin: 0;
 }
 
-.contact-expanded-desc {
+.contact-compact-desc {
   color: var(--text-secondary);
-  line-height: 1.6;
+  line-height: 1.55;
   font-size: var(--font-size-body-sm);
   margin: 0;
 }
 
-.contact-expanded-footer {
+.contact-compact-actions {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
   width: 100%;
 }
 
 .contact-email-pill {
+  flex: 1;
+  min-width: 190px;
   display: inline-flex;
   align-items: center;
-  padding: 10px 14px;
+  padding: 11px 14px;
   border-radius: 12px;
   background: var(--bg-subtle);
   border: 1px solid var(--border-subtle);
@@ -646,17 +650,17 @@ const handleSkillTouchEnd = () => {
   background: var(--btn-solid-bg);
   border: 1px solid transparent;
   color: var(--btn-solid-text);
-  width: 100%;
-  padding: 14px 20px;
-  border-radius: 14px;
+  padding: 11px 18px;
+  border-radius: 12px;
   cursor: pointer;
-  display: flex;
+  display: inline-flex;
   justify-content: center;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   transition: all 0.2s ease;
-  font-size: var(--font-size-body-sm);
+  font-size: var(--font-size-body-xs);
   font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
 }
 
 .copy-email-btn:hover {
@@ -668,8 +672,12 @@ const handleSkillTouchEnd = () => {
   .about-grid {
     flex-direction: column;
   }
-  .contact-card-expanded {
-    min-height: auto;
+  .contact-compact-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .copy-email-btn {
+    width: 100%;
   }
 }
 </style>

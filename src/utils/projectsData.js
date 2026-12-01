@@ -23,25 +23,23 @@ export const getProjectsData = () => {
         : "Software Engineer, Educator, Researcher & Visual Creative",
       storyParagraphs: isPt
         ? [
-            "Sou natural de Recife (PE), graduado em Análise e Desenvolvimento de Sistemas pelo SENAC Pernambuco e pós-graduado em Engenharia de Software e Análise de Testes pelo Centro de Informática da UFPE (CIn/UFPE), em residência tecnológica realizada em parceria com a Motorola.",
-            "Minha caminhada conecta educação, pesquisa, tecnologia e arte. Ao longo dos últimos anos no ecossistema de inovação de Pernambuco — passando por iniciativas no Porto Digital, Softex, Aponti/MCTI e CESAR School — atuei construindo aplicações web, automações de engenharia e também lecionando e mentorando novos desenvolvedores em sala de aula.",
-            "Simultaneamente, vivencio o nomadismo digital e encontro na fotografia, na música e na narrativa audiovisual formas de explorar novos lugares, pessoas e atmosferas, unindo rigor técnico, impacto educacional e sensibilidade estética.",
+            "Sou natural de <strong>Recife (PE)</strong>, graduado em <strong>Análise e Desenvolvimento de Sistemas pelo SENAC Pernambuco</strong> e pós-graduado em <strong>Engenharia de Software e Análise de Testes pelo Centro de Informática da UFPE (CIn/UFPE)</strong>, em residência tecnológica realizada em parceria com a Motorola.",
+            "Minha caminhada conecta <strong>educação, pesquisa, tecnologia e arte</strong>. Ao longo dos últimos anos no ecossistema de inovação de Pernambuco, passando por iniciativas no <strong>Porto Digital, Softex, Aponti/MCTI e CESAR School</strong>, atuei construindo aplicações web, automações de engenharia e também lecionando e mentorando novos desenvolvedores em sala de aula.",
           ]
         : [
-            "Born and raised in Recife, Brazil, I hold a degree in Systems Analysis and Development from SENAC Pernambuco and a postgraduate specialization in Software Engineering and Testing Analysis from the Federal University of Pernambuco (CIn/UFPE), completed through an R&D residency with Motorola.",
-            "My journey bridges education, research, technology, and art. Across Pernambuco's innovation ecosystem — including initiatives with Porto Digital, Softex, Aponti/MCTI, and CESAR School — I have built full-stack software and engineering automations while also teaching and mentoring aspiring developers.",
-            "Simultaneously, I embrace digital nomadism and turn to photography, music, and audiovisual storytelling as ways to explore new places, people, and atmospheres — uniting technical craft, educational impact, and visual expression.",
+            "Born and raised in <strong>Recife, Brazil</strong>, I hold a degree in <strong>Systems Analysis and Development from SENAC Pernambuco</strong> and a postgraduate specialization in <strong>Software Engineering and Testing Analysis from UFPE (CIn/UFPE)</strong>, completed through an R&D residency in partnership with Motorola.",
+            "My journey connects <strong>education, research, technology, and art</strong>. Over the past years across Pernambuco's innovation ecosystem, including initiatives with <strong>Porto Digital, Softex, Aponti/MCTI, and CESAR School</strong>, I have built web applications and engineering automations while also teaching and mentoring new developers in the classroom.",
           ],
       contactSubtitle: isPt
-        ? "Aberto a novos projetos, colaborações criativas, pesquisa e conversas sobre tecnologia, educação e audiovisual."
-        : "Open to new software projects, creative collaborations, research, and conversations around technology, education, and visual art.",
+        ? "Aberto a novos projetos, colaborações criativas, pesquisa e conversas sobre <strong>tecnologia, educação e audiovisual</strong>."
+        : "Open to new projects, creative collaborations, research, and conversations around <strong>technology, education, and visual art</strong>.",
       experience: [
         {
           role: isPt
             ? "Pesquisador P&D & Eng. de Software/QA"
             : "R&D Researcher & Software/QA Engineer",
           company: "CIn/UFPE × Motorola",
-          date: "2025 – 2026",
+          date: "2025 - 2026",
           isNew: true,
         },
         {
@@ -49,7 +47,7 @@ export const getProjectsData = () => {
             ? "Professor Frontend & Tech Lead"
             : "Frontend Instructor & Tech Lead",
           company: "Aponti / MCTI (BFD)",
-          date: "2025 – 2026",
+          date: "2025 - 2026",
           isNew: true,
         },
         {
@@ -57,7 +55,7 @@ export const getProjectsData = () => {
             ? "Pesquisador Bolsista em P&D"
             : "R&D Research Fellow",
           company: "CESAR School",
-          date: "2024 – 2026",
+          date: "2024 - 2026",
           isNew: true,
         },
         {
@@ -65,21 +63,21 @@ export const getProjectsData = () => {
             ? "Engenheiro Backend (IoT & Java)"
             : "Backend Engineer (IoT & Java)",
           company: "EMM / Softex Recife",
-          date: "2024 – 2025",
+          date: "2024 - 2025",
         },
         {
           role: isPt
             ? "Professor Backend & Tech Lead"
             : "Backend Instructor & Tech Lead",
           company: "Softex Pernambuco (FAP)",
-          date: "2023 – 2024",
+          date: "2023 - 2024",
         },
         {
           role: isPt
             ? "Desenvolvedor Full-Stack & Fotógrafo"
             : "Full-Stack Developer & Photographer",
           company: "Freelancer",
-          date: "2022 – 2026",
+          date: "2022 - 2026",
         },
       ],
       certifications: [
@@ -87,7 +85,7 @@ export const getProjectsData = () => {
           title: isPt
             ? "Pós-Graduação em Eng. de Software e Análise de Testes"
             : "Postgraduate Residency in Software Engineering & QA",
-          issuer: "CIn/UFPE × Motorola Mobility · 2025–2026",
+          issuer: "CIn/UFPE × Motorola Mobility · 2025 - 2026",
           isNew: true,
         },
         {
@@ -96,7 +94,7 @@ export const getProjectsData = () => {
           isNew: true,
         },
         {
-          title: "ServiceNow — Executive Micro-Certification",
+          title: "ServiceNow: Executive Micro-Certification",
           issuer: "ServiceNow University · 2026",
           isNew: true,
         },
@@ -104,7 +102,7 @@ export const getProjectsData = () => {
           title: isPt
             ? "Tecnólogo em Análise e Desenvolvimento de Sistemas"
             : "B.Tech in Systems Analysis and Development",
-          issuer: "SENAC Pernambuco · 2022–2024",
+          issuer: "SENAC Pernambuco · 2022 - 2024",
           isNew: false,
         },
       ],
@@ -112,16 +110,16 @@ export const getProjectsData = () => {
         {
           title: isPt ? "Engenheiro de Software" : "Software Engineer",
           desc: isPt
-            ? "Tenho experiência prática no desenvolvimento de software, com foco em aplicações web full-stack e automação. Trabalho principalmente com os ecossistemas Python, Java e TypeScript, priorizando arquitetura bem definida, performance e testes de software como pilares centrais de cada projeto."
-            : "I have hands-on experience in software development, focusing on full-stack web applications and automation. I primarily work across the Python, Java, and TypeScript ecosystems, prioritizing clean architecture, performance, and software testing as core pillars of every project.",
+            ? "Experiência prática no desenvolvimento de <strong>aplicações web full-stack e automação</strong>. Atuo principalmente nos ecossistemas <strong>Python, Java e TypeScript</strong>, priorizando <strong>arquitetura bem definida, performance e testes de software</strong> como pilares centrais de cada projeto."
+            : "Hands-on experience building <strong>full-stack web applications and automation</strong>. I primarily work across the <strong>Python, Java, and TypeScript</strong> ecosystems, prioritizing <strong>clean architecture, performance, and software testing</strong> as core pillars of every project.",
         },
         {
           title: isPt
             ? "Fotografia e Direção Estética"
             : "Photography and Aesthetic Direction",
           desc: isPt
-            ? "A fotografia é parte integrante de como crio narrativas visuais. Além de colaborar com projetos culturais, iniciativas de ecoturismo e espaços criativos por meio da fotografia e presença digital, busco trabalhar com pessoas e atmosferas para transmitir identidade e significado."
-            : "Photography is integral to how I craft visual narratives. Alongside collaborating with cultural projects, ecotourism initiatives, and creative spaces through photography and digital presence, I work with people and atmosphere to convey identity and meaning.",
+            ? "A fotografia integra a forma como construo <strong>narrativas visuais</strong>. Colaboro com <strong>projetos culturais, iniciativas de ecoturismo e espaços criativos</strong>, trabalhando com pessoas e atmosferas para transmitir <strong>identidade e significado</strong>."
+            : "Photography is integral to how I craft <strong>visual narratives</strong>. I collaborate with <strong>cultural projects, ecotourism initiatives, and creative spaces</strong>, working with people and atmosphere to convey <strong>identity and meaning</strong>.",
         },
       ],
       stack: [
@@ -207,8 +205,8 @@ export const getProjectsData = () => {
       type: "blog-list",
       title: isPt ? "Artigos & Estudos de Tecnologia" : "Writing & Technology Studies",
       subtitle: isPt
-        ? "Estudos aprofundados de Arquitetura de Software e artigos publicados na comunidade"
-        : "In-depth Software Architecture studies and published community articles",
+        ? "Estudos visuais de Arquitetura de Software e artigos publicados na comunidade"
+        : "Visual Software Architecture studies and published community articles",
       thumb:
         "https://images.pexels.com/photos/5951544/pexels-photo-5951544.jpeg?_gl=1*8vy6cx*_ga*MTc1OTQzMDY0Ny4xNzQ3OTk5OTU1*_ga_8JE65Q40S6*czE3NzAxNDMyOTIkbzEwJGcxJHQxNzcwMTQzMzMwJGoyMiRsMCRoMA..",
     },

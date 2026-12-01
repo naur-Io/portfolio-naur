@@ -14,7 +14,7 @@ import vsco from "../../assets/social-assets/vsco.png";
       <div
         class="social-item social-item--disabled"
         aria-disabled="true"
-        :title="`YouTube — ${$t('social.temporarilyDisabled')}`"
+        :title="`YouTube: ${$t('social.temporarilyDisabled')}`"
       >
         <img
           class="social-icon-gif disabled-gif"
@@ -71,7 +71,7 @@ import vsco from "../../assets/social-assets/vsco.png";
       <div
         class="social-item social-item--disabled"
         aria-disabled="true"
-        :title="`VSCO — ${$t('social.temporarilyDisabled')}`"
+        :title="`VSCO: ${$t('social.temporarilyDisabled')}`"
       >
         <img
           class="vsco-img disabled-vsco"
