@@ -4,16 +4,16 @@
 
   <!-- Top Status Bar -->
   <circle cx="64" cy="64" r="6" fill="#F28705"/>
-  <text x="82" y="69" fill="#F2F2F2" font-family="DM Sans, Ubuntu, sans-serif" font-size="15" font-weight="600">Cycle Preview — Triangulação &amp; Planos de Teste</text>
+  <text x="82" y="69" fill="#F2F2F2" font-family="DM Sans, Ubuntu, sans-serif" font-size="15" font-weight="600">Cycle Preview: Triangulação &amp; Planos de Teste</text>
   <rect x="606" y="48" width="138" height="32" rx="16" fill="#F28705" fill-opacity="0.14" stroke="#F28705" stroke-opacity="0.45"/>
   <text x="675" y="69" text-anchor="middle" fill="#FFB347" font-family="DM Sans, Ubuntu, sans-serif" font-size="13" font-weight="700">-87% Esforço</text>
 
   <!-- Pipeline Nodes -->
   <rect x="56" y="124" width="196" height="136" rx="20" fill="#1A1A1A" stroke="#333333"/>
   <text x="78" y="160" fill="#949BA3" font-family="DM Sans, Ubuntu, sans-serif" font-size="12" font-weight="600">01 · ENTRADA CLI</text>
-  <text x="78" y="192" fill="#F2F2F2" font-family="DM Sans, Ubuntu, sans-serif" font-size="18" font-weight="700">SKU &amp; Core ID</text>
-  <text x="78" y="218" fill="#949BA3" font-family="DM Sans, Ubuntu, sans-serif" font-size="13">Validação + Semana</text>
-  <text x="78" y="238" fill="#949BA3" font-family="DM Sans, Ubuntu, sans-serif" font-size="12">Android 16 Test Cycle</text>
+  <text x="78" y="192" fill="#F2F2F2" font-family="DM Sans, Ubuntu, sans-serif" font-size="18" font-weight="700">SKU &amp; ID</text>
+  <text x="78" y="218" fill="#949BA3" font-family="DM Sans, Ubuntu, sans-serif" font-size="13">Identificação + Semana</text>
+  <text x="78" y="238" fill="#949BA3" font-family="DM Sans, Ubuntu, sans-serif" font-size="12">Ciclo de Validação</text>
 
   <path d="M262 192H294" stroke="#F28705" stroke-width="2" stroke-linecap="round"/>
   <path d="M288 186L296 192L288 198" stroke="#F28705" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -21,7 +21,7 @@
   <rect x="302" y="124" width="196" height="136" rx="20" fill="#1A1A1A" stroke="#F28705" stroke-opacity="0.5"/>
   <text x="324" y="160" fill="#FFB347" font-family="DM Sans, Ubuntu, sans-serif" font-size="12" font-weight="600">02 · TRIANGULAÇÃO</text>
   <text x="324" y="192" fill="#F2F2F2" font-family="DM Sans, Ubuntu, sans-serif" font-size="18" font-weight="700">Python + APIs</text>
-  <text x="324" y="218" fill="#949BA3" font-family="DM Sans, Ubuntu, sans-serif" font-size="13">Google Sheets + ARAS</text>
+  <text x="324" y="218" fill="#949BA3" font-family="DM Sans, Ubuntu, sans-serif" font-size="13">Planilhas + Banco SQL</text>
   <text x="324" y="238" fill="#949BA3" font-family="DM Sans, Ubuntu, sans-serif" font-size="12">Builds · HW · Labels</text>
 
   <path d="M508 192H540" stroke="#F28705" stroke-width="2" stroke-linecap="round"/>
@@ -30,12 +30,12 @@
   <rect x="548" y="124" width="196" height="136" rx="20" fill="#1A1A1A" stroke="#333333"/>
   <text x="570" y="160" fill="#949BA3" font-family="DM Sans, Ubuntu, sans-serif" font-size="12" font-weight="600">03 · CONSOLIDAÇÃO</text>
   <text x="570" y="192" fill="#F2F2F2" font-family="DM Sans, Ubuntu, sans-serif" font-size="18" font-weight="700">Relatório HTML</text>
-  <text x="570" y="218" fill="#949BA3" font-family="DM Sans, Ubuntu, sans-serif" font-size="13">Templates Copy-Paste</text>
-  <text x="570" y="238" fill="#949BA3" font-family="DM Sans, Ubuntu, sans-serif" font-size="12">Logs &amp; Rastreabilidade</text>
+  <text x="570" y="218" fill="#949BA3" font-family="DM Sans, Ubuntu, sans-serif" font-size="13">Templates por Tipo</text>
+  <text x="570" y="238" fill="#949BA3" font-family="DM Sans, Ubuntu, sans-serif" font-size="12">Logs &amp; Auditoria</text>
 
   <!-- Benchmark Comparison -->
   <rect x="56" y="294" width="688" height="128" rx="20" fill="#101010" stroke="#292929"/>
-  <text x="84" y="332" fill="#949BA3" font-family="DM Sans, Ubuntu, sans-serif" font-size="13" font-weight="600">PREPARAÇÃO DO PLANO DE TESTE (CIn/UFPE × MOTOROLA)</text>
+  <text x="84" y="332" fill="#949BA3" font-family="DM Sans, Ubuntu, sans-serif" font-size="13" font-weight="600">TEMPO DE PREPARAÇÃO DO PLANO DE TESTE</text>
 
   <text x="84" y="366" fill="#949BA3" font-family="DM Sans, Ubuntu, sans-serif" font-size="14">Coleta Manual</text>
   <rect x="208" y="353" width="412" height="14" rx="7" fill="#2A2A2A"/>

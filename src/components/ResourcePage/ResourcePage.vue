@@ -128,11 +128,10 @@ const emit = defineEmits(["close"]);
                     <p
                       v-for="(paragraph, pIdx) in resource.descriptionParagraphs"
                       :key="pIdx"
-                    >
-                      {{ paragraph }}
-                    </p>
+                      v-html="paragraph"
+                    ></p>
                   </div>
-                  <p v-else>{{ resource.description }}</p>
+                  <p v-else v-html="resource.description"></p>
                 </div>
 
                 <div class="resource-features">
@@ -141,9 +140,8 @@ const emit = defineEmits(["close"]);
                     <li
                       v-for="(feature, index) in resource.features"
                       :key="index"
-                    >
-                      {{ feature }}
-                    </li>
+                      v-html="feature"
+                    ></li>
                   </ul>
                 </div>
               </div>
@@ -382,6 +380,21 @@ const emit = defineEmits(["close"]);
   color: var(--text-secondary);
   margin: 0;
   font-size: var(--font-size-body-md);
+}
+
+.resource-description :deep(strong),
+.features-list :deep(strong) {
+  color: var(--text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.resource-description :deep(code) {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.9em;
+  color: var(--text-primary);
 }
 
 .features-list {
