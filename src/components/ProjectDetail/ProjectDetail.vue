@@ -10,15 +10,15 @@ defineProps({
       <!-- Left Column: Meta -->
       <div class="modal-col-left">
         <div class="meta-item">
-          <label>COMPANY</label>
+          <span class="meta-label">{{ $t("projectDetail.company") }}</span>
           <p>{{ project.company }}</p>
         </div>
         <div class="meta-item">
-          <label>MY ROLE</label>
+          <span class="meta-label">{{ $t("projectDetail.role") }}</span>
           <p>{{ project.role }}</p>
         </div>
         <div class="meta-item">
-          <label>TOOLS</label>
+          <span class="meta-label">{{ $t("projectDetail.tools") }}</span>
           <ul class="tools-list">
             <li v-for="tool in project.tools" :key="tool">
               {{ tool }}
@@ -26,7 +26,7 @@ defineProps({
           </ul>
         </div>
         <div class="meta-item">
-          <label>TIMELINE</label>
+          <span class="meta-label">{{ $t("projectDetail.timeline") }}</span>
           <p>{{ project.timeline }}</p>
         </div>
       </div>
@@ -34,20 +34,31 @@ defineProps({
       <!-- Right Column: Content -->
       <div class="modal-col-right">
         <div class="content-block">
-          <label>DESCRIPTION</label>
+          <span class="meta-label">{{ $t("projectDetail.description") }}</span>
           <p>{{ project.description }}</p>
         </div>
         <div class="content-block">
-          <label>CONTEXT</label>
+          <span class="meta-label">{{ $t("projectDetail.context") }}</span>
           <p>{{ project.context }}</p>
         </div>
 
         <div class="modal-actions">
-          <a href="https://drive.google.com/drive/folders/1MHW7ZQP6iYoPCAlHS1IITBKaHJRq7mKh?usp=sharing" target="_blank" class="check-app-btn">Thumbnail Portfolio  <span>↗</span> </a>
+          <a
+            href="https://drive.google.com/drive/folders/1MHW7ZQP6iYoPCAlHS1IITBKaHJRq7mKh?usp=sharing"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="check-app-btn"
+          >
+            {{ $t("projectDetail.thumbPortfolio") }} <span>↗</span>
+          </a>
 
-          <a href="https://www.behance.net/rickelmeramos" class="check-app-btn"> 
-            Behance
-            <span>↗</span> 
+          <a
+            href="https://www.behance.net/rickelmeramos"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="github-btn"
+          >
+            Behance <span>↗</span>
           </a>
         </div>
       </div>
@@ -61,7 +72,7 @@ defineProps({
 
 <style scoped>
 .modal-body-grid {
-  max-width: 900px;
+  max-width: 920px;
   margin: 0 auto;
   display: grid;
   grid-template-columns: 1fr 2fr;
@@ -73,31 +84,31 @@ defineProps({
 .modal-col-right {
   display: flex;
   flex-direction: column;
-  gap: 32px;
-  background-color: #111;
-  border: 1px solid #222;
+  gap: 28px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-card);
   border-radius: 24px;
   padding: 32px;
 }
 
 .modal-image-footer {
-  max-width: 900px;
-  margin: 40px auto 0;
+  max-width: 920px;
+  margin: 32px auto 0;
   height: 400px;
   border-radius: 24px;
   overflow: hidden;
-  border: 1px solid #333;
+  border: 1px solid var(--border-card);
 }
+
 .modal-image-footer img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.meta-item label,
-.content-block label {
-  letter-spacing: 1.2px;
-  color: #555;
+.meta-label {
+  letter-spacing: 1px;
+  color: var(--text-muted);
   text-transform: uppercase;
   margin-bottom: 8px;
   display: block;
@@ -107,7 +118,7 @@ defineProps({
 
 .meta-item p,
 .tools-list li {
-  color: #ddd;
+  color: var(--text-primary);
   margin: 0;
   font-size: var(--font-size-body-sm);
   font-weight: var(--font-weight-regular);
@@ -120,8 +131,8 @@ defineProps({
 }
 
 .content-block p {
-  line-height: 1.6;
-  color: #b0b0b0;
+  line-height: 1.65;
+  color: var(--text-secondary);
   margin: 0;
   font-size: var(--font-size-body-md);
   font-weight: var(--font-weight-regular);
@@ -130,54 +141,56 @@ defineProps({
 .modal-actions {
   display: flex;
   flex-direction: row;
-  gap: 16px;
-  margin-top: 10px;
+  gap: 14px;
+  margin-top: 8px;
   flex-wrap: wrap;
 }
 
 .check-app-btn {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px 24px;
-  background: #fff;
-  color: #000;
+  gap: 10px;
+  padding: 13px 22px;
+  background: var(--btn-solid-bg);
+  color: var(--btn-solid-text);
   text-decoration: none;
   border-radius: 50px;
   width: fit-content;
-  transition: 0.3s;
+  transition: 0.25s ease;
   border: 1px solid transparent;
   font-size: var(--font-size-body-xs);
   font-weight: var(--font-weight-semibold);
 }
+
 .check-app-btn:hover {
-  background: #e0e0e0;
+  background: var(--btn-solid-hover);
 }
 
 .github-btn {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px 24px;
-  background: rgba(255, 255, 255, 0.05);
-  color: #fff;
+  gap: 10px;
+  padding: 13px 22px;
+  background: var(--bg-subtle);
+  color: var(--text-primary);
   text-decoration: none;
   border-radius: 50px;
   width: fit-content;
-  transition: 0.3s;
-  border: 1px solid #333;
+  transition: 0.25s ease;
+  border: 1px solid var(--border-card);
   font-size: var(--font-size-body-xs);
   font-weight: var(--font-weight-semibold);
 }
+
 .github-btn:hover {
-  background: #333;
-  border-color: #555;
+  background: var(--bg-pill);
+  border-color: var(--border-hover);
 }
 
 @media (max-width: 900px) {
   .modal-body-grid {
     grid-template-columns: 1fr;
-    gap: 30px;
+    gap: 20px;
   }
 }
 </style>

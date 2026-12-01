@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from "vue";
 
-const props = defineProps({
+defineProps({
   gallery: Array,
   scrollText: Array,
 });
@@ -13,12 +13,11 @@ const textObserver = ref(null);
 const initObserver = () => {
   if (textObserver.value) textObserver.value.disconnect();
 
-  // Note: We rely on the parent modal having an element with class .modal-scroll-content
   const scrollContainer = document.querySelector(".modal-scroll-content");
 
   const options = {
     root: scrollContainer || null,
-    threshold: 0.5,
+    threshold: 0.4,
     rootMargin: "-10% 0px -10% 0px",
   };
 
@@ -37,7 +36,6 @@ const initObserver = () => {
 };
 
 onMounted(() => {
-  // Small delay to ensure DOM is ready
   setTimeout(initObserver, 100);
 });
 
@@ -55,7 +53,7 @@ onUnmounted(() => {
     </div>
 
     <div class="gallery-section-title">
-      <h3>Recents Shoots</h3>
+      <h3>{{ $t("visualGallery.recentShoots") }}</h3>
       <div class="divider"></div>
     </div>
 
@@ -68,7 +66,7 @@ onUnmounted(() => {
       >
         <img :src="img.src" alt="Portfolio Work" />
         <div class="visual-overlay">
-          <span>View Fullscreen</span>
+          <span>{{ $t("visualGallery.viewFullscreen") }}</span>
         </div>
       </div>
     </div>
@@ -77,47 +75,43 @@ onUnmounted(() => {
 
 <style scoped>
 .visual-gallery-layout {
-  max-width: 900px;
+  max-width: 920px;
   margin: 0 auto;
   padding-bottom: 60px;
 }
 
 .scroll-text-section {
-  padding: 60px 0;
+  padding: 48px 0;
   display: flex;
   flex-direction: column;
-  gap: 60px;
-  font-size: 30px;
+  gap: 48px;
 }
 
 .reveal-text {
-  transition: color 1.8s ease-out;
+  transition: color 1.2s ease-out, opacity 1.2s ease-out;
   margin: 0;
-  letter-spacing: 1px;
-  color: #333; /* Default hidden color or style */
+  letter-spacing: 0.4px;
+  color: var(--text-muted);
+  opacity: 0.45;
   font-weight: var(--font-weight-regular);
-  line-height: var(--line-height-relaxed);
-  font-size: var(--font-size-body-md);
-}
-
-/* Override size for this specific section based on original */
-.scroll-text-section .reveal-text {
-  font-size: 40px;
+  line-height: 1.45;
+  font-size: 36px;
 }
 
 .reveal-text.in-view {
-  color: #fff;
+  color: var(--text-primary);
+  opacity: 1;
 }
 
 .gallery-section-title {
   display: flex;
   align-items: center;
   gap: 20px;
-  margin: 60px 0 40px;
+  margin: 48px 0 36px;
 }
 
 .gallery-section-title h3 {
-  color: #fff;
+  color: var(--text-primary);
   text-transform: uppercase;
   letter-spacing: 1px;
   white-space: nowrap;
@@ -127,18 +121,9 @@ onUnmounted(() => {
 
 .gallery-section-title .divider {
   height: 1px;
-  background-color: #333;
+  background-color: var(--border-card);
   width: 100%;
 }
-
-/*
-.visual-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 20px;
-  direction: ltr;
-}
-*/
 
 .visual-grid {
   display: flex;
@@ -149,10 +134,10 @@ onUnmounted(() => {
 
 .visual-item {
   position: relative;
-  border-radius: 16px;
+  border-radius: 20px;
   overflow: hidden;
   cursor: pointer;
-  border: 1px solid #222;
+  border: 1px solid var(--border-card);
 }
 
 .visual-item img {
@@ -163,16 +148,13 @@ onUnmounted(() => {
 }
 
 .visual-item:hover img {
-  transform: scale(1.05);
+  transform: scale(1.04);
 }
 
 .visual-overlay {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.4);
+  inset: 0;
+  background: rgba(0, 0, 0, 0.42);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -185,23 +167,22 @@ onUnmounted(() => {
 }
 
 .visual-overlay span {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(20, 20, 20, 0.65);
   backdrop-filter: blur(10px);
   padding: 10px 20px;
   border-radius: 50px;
-  color: #fff;
+  color: #ffffff;
   border: 1px solid rgba(255, 255, 255, 0.3);
   font-size: var(--font-size-body-sm);
 }
 
 @media (max-width: 768px) {
   .scroll-text-section {
-    font-size: 20px;
-    padding: 40px 0;
-    gap: 40px;
+    padding: 32px 0;
+    gap: 32px;
   }
-  .scroll-text-section .reveal-text {
-    font-size: 20px;
+  .reveal-text {
+    font-size: 22px;
   }
 }
 </style>

@@ -9,17 +9,18 @@ defineEmits(["close"]);
 
 <template>
   <Transition name="fade">
-    <div v-if="isOpen" class="lightbox-overlay" @click="$emit('close')">
-      <button class="lightbox-close">✕</button>
+    <div v-if="isOpen && image" class="lightbox-overlay" @click="$emit('close')">
+      <button type="button" class="lightbox-close" aria-label="Close lightbox">✕</button>
       <div class="lightbox-content" @click.stop>
         <img :src="image.src" alt="Expanded View" />
         <a
           v-if="image.behanceUrl"
           :href="image.behanceUrl"
           target="_blank"
+          rel="noopener noreferrer"
           class="lightbox-link-btn"
         >
-          View Project <span>↗</span>
+          {{ $t("visualGallery.viewProject") }} <span>↗</span>
         </a>
       </div>
     </div>
@@ -29,12 +30,9 @@ defineEmits(["close"]);
 <style scoped>
 .lightbox-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.95);
-  z-index: 99999;
+  inset: 0;
+  background: rgba(8, 8, 8, 0.94);
+  z-index: 99998;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -48,8 +46,8 @@ defineEmits(["close"]);
   right: 30px;
   background: none;
   border: none;
-  color: #fff;
-  font-size: 30px;
+  color: #ffffff;
+  font-size: 28px;
   cursor: pointer;
   z-index: 100000;
 }
@@ -58,7 +56,7 @@ defineEmits(["close"]);
   position: relative;
   max-width: 90%;
   max-height: 90%;
-  border-radius: 8px;
+  border-radius: 12px;
   overflow: hidden;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
 }
@@ -73,14 +71,16 @@ defineEmits(["close"]);
   position: absolute;
   bottom: 20px;
   right: 20px;
-  background: #fff;
-  color: #000;
-  padding: 12px 24px;
+  background: #f2f2f2;
+  color: #090909;
+  padding: 12px 22px;
   border-radius: 50px;
   text-decoration: none;
   display: flex;
   align-items: center;
   gap: 8px;
+  font-weight: 600;
+  font-size: var(--font-size-body-xs);
   transition: transform 0.2s ease;
 }
 

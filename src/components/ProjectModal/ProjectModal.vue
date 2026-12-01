@@ -17,15 +17,21 @@ const emit = defineEmits(["close", "open-lightbox"]);
     <div v-if="isOpen && project" class="modal-wrapper-fixed">
       <div class="modal-backdrop-bg" @click="emit('close')"></div>
 
-      <div class="modal-card-frame">
-        <button class="close-btn" @click="emit('close')">
+      <div class="modal-card-frame" role="dialog" aria-modal="true">
+        <button
+          type="button"
+          class="close-btn"
+          aria-label="Close modal"
+          @click="emit('close')"
+        >
           <svg
-            width="24"
-            height="24"
+            width="22"
+            height="22"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
             stroke-width="2"
+            aria-hidden="true"
           >
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -40,8 +46,7 @@ const emit = defineEmits(["close", "open-lightbox"]);
 
           <!-- Other Layouts -->
           <div v-else class="standard-content-wrapper">
-            <!-- Header for non-about-me projects -->
-            <div class="modal-header" v-if="project.type !== 'about-me'">
+            <div class="modal-header">
               <h2>{{ project.title }}</h2>
               <span>{{ project.subtitle }}</span>
             </div>
@@ -51,7 +56,7 @@ const emit = defineEmits(["close", "open-lightbox"]);
               v-if="project.type === 'blog-list'"
               class="blog-grid-container"
             >
-              <BlogList :posts="project.posts" />
+              <BlogList />
             </div>
 
             <!-- Visual Gallery -->
@@ -78,7 +83,6 @@ const emit = defineEmits(["close", "open-lightbox"]);
 </template>
 
 <style scoped>
-/* Modal Shell (Duplicated) */
 .modal-wrapper-fixed {
   position: fixed;
   top: 0;
@@ -94,11 +98,9 @@ const emit = defineEmits(["close", "open-lightbox"]);
 
 .modal-backdrop-bg {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: #000;
+  inset: 0;
+  background-color: var(--modal-backdrop);
+  backdrop-filter: blur(4px);
 }
 
 .modal-card-frame {
@@ -107,19 +109,20 @@ const emit = defineEmits(["close", "open-lightbox"]);
   bottom: 20px;
   left: 20px;
   right: 20px;
-  background-color: #090909;
-  border: 1px solid #333;
+  background-color: var(--bg-page);
+  border: 1px solid var(--border-card);
   border-radius: 32px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  box-shadow: var(--shadow-soft);
 }
 
 .modal-scroll-content {
   width: 100%;
   height: 100%;
   overflow-y: auto;
-  padding: 90px 10px 10px 10px;
+  padding: 90px 20px 32px 20px;
   box-sizing: border-box;
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -134,9 +137,9 @@ const emit = defineEmits(["close", "open-lightbox"]);
   top: 24px;
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid #333;
-  color: #fff;
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  color: var(--text-primary);
   width: 44px;
   height: 44px;
   border-radius: 50%;
@@ -146,41 +149,43 @@ const emit = defineEmits(["close", "open-lightbox"]);
   justify-content: center;
   transition: 0.3s cubic-bezier(0.25, 1, 0.5, 1);
   z-index: 50;
-  backdrop-filter: blur(4px);
+  backdrop-filter: blur(6px);
 }
+
 .close-btn:hover {
-  background: #fff;
-  color: #000;
+  background: var(--btn-solid-bg);
+  color: var(--btn-solid-text);
   transform: translateX(-50%) rotate(90deg);
 }
 
 .modal-header {
-  max-width: 900px;
-  margin: 0 auto 30px;
+  max-width: 920px;
+  margin: 0 auto 32px;
 }
+
 .modal-header h2 {
-  color: #fff;
+  color: var(--text-primary);
   margin: 0;
   font-size: var(--font-size-title-xl);
   font-weight: var(--font-weight-medium);
 }
+
 .modal-header span {
-  color: #666;
+  color: var(--text-muted);
   display: block;
   margin-top: 8px;
   font-size: var(--font-size-body-sm);
 }
 
-/* Transitions */
 .modal-fade-up-enter-active {
-  transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .modal-fade-up-leave-active {
-  transition: all 0.4s ease;
+  transition: all 0.35s ease;
 }
 .modal-fade-up-enter-from {
   opacity: 0;
-  transform: translateY(40px) scale(0.98);
+  transform: translateY(32px) scale(0.98);
 }
 .modal-fade-up-enter-to {
   opacity: 1;
@@ -201,6 +206,9 @@ const emit = defineEmits(["close", "open-lightbox"]);
     left: 10px;
     right: 10px;
     bottom: 10px;
+  }
+  .modal-scroll-content {
+    padding: 84px 14px 24px 14px;
   }
 }
 </style>

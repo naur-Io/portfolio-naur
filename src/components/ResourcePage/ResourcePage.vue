@@ -1,4 +1,6 @@
 <script setup>
+import UpdateBadge from "../UpdateBadge/UpdateBadge.vue";
+
 defineProps({
   isOpen: Boolean,
   resource: Object,
@@ -12,15 +14,21 @@ const emit = defineEmits(["close"]);
     <div v-if="isOpen" class="modal-wrapper-fixed">
       <div class="modal-backdrop-bg" @click="emit('close')"></div>
 
-      <div class="modal-card-frame">
-        <button class="close-btn" @click="emit('close')">
+      <div class="modal-card-frame" role="dialog" aria-modal="true">
+        <button
+          type="button"
+          class="close-btn"
+          aria-label="Close project details"
+          @click="emit('close')"
+        >
           <svg
-            width="24"
-            height="24"
+            width="22"
+            height="22"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
             stroke-width="2"
+            aria-hidden="true"
           >
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -30,9 +38,30 @@ const emit = defineEmits(["close"]);
         <div class="modal-scroll-content" v-if="resource">
           <div class="resource-page-container">
             <div class="resource-header">
-              <h2>{{ resource.title }}</h2>
-              <span>{{ resource.subtitle }}</span>
-              <div class="resource-price">{{ resource.price }}</div>
+              <div class="resource-title-row">
+                <h2>{{ resource.title }}</h2>
+                <UpdateBadge
+                  v-if="resource.isNew"
+                  variant="inline"
+                  labelKey="badge.new"
+                />
+                <UpdateBadge
+                  v-else-if="resource.isUpdated"
+                  variant="inline"
+                  labelKey="badge.updated"
+                />
+              </div>
+              <span class="resource-subtitle">{{ resource.subtitle }}</span>
+              <div class="resource-meta-chips">
+                <span class="resource-price">{{ resource.price }}</span>
+                <span
+                  v-for="tech in resource.techStack"
+                  :key="tech"
+                  class="tech-pill"
+                >
+                  {{ tech }}
+                </span>
+              </div>
             </div>
 
             <div class="resource-content-grid">
@@ -43,18 +72,22 @@ const emit = defineEmits(["close"]);
 
                 <div class="resource-actions">
                   <a
-                    :href="resource.getUrl"
+                    v-if="resource.previewUrl"
+                    :href="resource.previewUrl"
                     class="check-app-btn"
                     target="_blank"
+                    rel="noopener noreferrer"
                   >
-                    {{ $t("resourcePage.seeGithub") }} <span>↗</span>
+                    {{ $t("resourcePage.liveDeploy") }} <span>↗</span>
                   </a>
                   <a
-                    :href="resource.previewUrl"
-                    class="github-btn"
+                    v-if="resource.getUrl"
+                    :href="resource.getUrl"
+                    :class="resource.previewUrl ? 'github-btn' : 'check-app-btn'"
                     target="_blank"
+                    rel="noopener noreferrer"
                   >
-                    {{ $t("resourcePage.liveDeploy") }}
+                    {{ $t("resourcePage.seeGithub") }} <span>↗</span>
                   </a>
                 </div>
               </div>
@@ -86,14 +119,13 @@ const emit = defineEmits(["close"]);
 </template>
 
 <style scoped>
-/* Modal Shell (Duplicated) */
 .modal-wrapper-fixed {
   position: fixed;
   top: 0;
   left: 0;
   width: 100vw;
   height: 100vh;
-  z-index: 9990;
+  z-index: 9995;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -102,11 +134,9 @@ const emit = defineEmits(["close"]);
 
 .modal-backdrop-bg {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: #000;
+  inset: 0;
+  background-color: var(--modal-backdrop);
+  backdrop-filter: blur(4px);
 }
 
 .modal-card-frame {
@@ -115,19 +145,20 @@ const emit = defineEmits(["close"]);
   bottom: 20px;
   left: 20px;
   right: 20px;
-  background-color: #090909;
-  border: 1px solid #333;
+  background-color: var(--bg-page);
+  border: 1px solid var(--border-card);
   border-radius: 32px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  box-shadow: var(--shadow-soft);
 }
 
 .modal-scroll-content {
   width: 100%;
   height: 100%;
   overflow-y: auto;
-  padding: 90px 40px 40px 40px;
+  padding: 90px 32px 40px 32px;
   box-sizing: border-box;
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -142,9 +173,9 @@ const emit = defineEmits(["close"]);
   top: 24px;
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid #333;
-  color: #fff;
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  color: var(--text-primary);
   width: 44px;
   height: 44px;
   border-radius: 50%;
@@ -154,53 +185,80 @@ const emit = defineEmits(["close"]);
   justify-content: center;
   transition: 0.3s cubic-bezier(0.25, 1, 0.5, 1);
   z-index: 50;
-  backdrop-filter: blur(4px);
+  backdrop-filter: blur(6px);
 }
+
 .close-btn:hover {
-  background: #fff;
-  color: #000;
+  background: var(--btn-solid-bg);
+  color: var(--btn-solid-text);
   transform: translateX(-50%) rotate(90deg);
 }
 
-/* Resource Page Specific */
 .resource-page-container {
-  max-width: 900px;
+  max-width: 940px;
   margin: 0 auto;
   width: 100%;
 }
 
 .resource-header {
-  margin-bottom: 40px;
+  margin-bottom: 36px;
+}
+
+.resource-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 8px;
 }
 
 .resource-header h2 {
-  color: #fff;
-  margin: 0 0 8px 0;
+  color: var(--text-primary);
+  margin: 0;
   font-size: var(--font-size-title-xl);
+  font-weight: var(--font-weight-semibold);
 }
 
-.resource-header span {
-  color: #666;
+.resource-subtitle {
+  color: var(--text-muted);
   display: block;
   margin-bottom: 16px;
   font-size: var(--font-size-body-sm);
 }
 
+.resource-meta-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .resource-price {
   display: inline-block;
-  background: #333;
-  color: #fff;
-  padding: 8px 16px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent-text);
+  padding: 6px 12px;
   border-radius: 8px;
-  font-size: var(--font-size-body-micro);
+  font-size: 11px;
   font-weight: var(--font-weight-bold);
   text-transform: uppercase;
+}
+
+.tech-pill {
+  display: inline-block;
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  color: var(--text-secondary);
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: var(--font-weight-medium);
 }
 
 .resource-content-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 40px;
+  gap: 36px;
   margin-bottom: 40px;
 }
 
@@ -215,7 +273,8 @@ const emit = defineEmits(["close"]);
   height: 300px;
   border-radius: 24px;
   overflow: hidden;
-  border: 1px solid #333;
+  border: 1px solid var(--border-card);
+  background-color: #111111;
 }
 
 .resource-image-container img {
@@ -226,26 +285,31 @@ const emit = defineEmits(["close"]);
 
 .resource-actions {
   display: flex;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 14px;
 }
 
 .resource-col-right {
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 28px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: 24px;
+  padding: 28px;
 }
 
 .resource-description h3,
 .resource-features h3 {
-  color: #fff;
-  margin: 0 0 16px 0;
+  color: var(--text-primary);
+  margin: 0 0 12px 0;
   font-size: var(--font-size-title-sm);
   font-weight: var(--font-weight-semibold);
 }
 
 .resource-description p {
-  line-height: 1.6;
-  color: #b0b0b0;
+  line-height: 1.65;
+  color: var(--text-secondary);
   margin: 0;
   font-size: var(--font-size-body-md);
 }
@@ -260,88 +324,76 @@ const emit = defineEmits(["close"]);
 }
 
 .features-list li {
-  color: #ddd;
-  padding-left: 24px;
+  color: var(--text-secondary);
+  padding-left: 22px;
   position: relative;
   font-size: var(--font-size-body-sm);
+  line-height: 1.5;
 }
 
-.features-list li:before {
-  content: "✓";
+.features-list li::before {
+  content: "";
   position: absolute;
-  left: 0;
-  color: #666;
+  left: 2px;
+  top: 8px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--accent);
 }
 
-/* Helper for Buttons */
 .check-app-btn {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px 24px;
-  background: #fff;
-  color: #000;
+  gap: 10px;
+  padding: 13px 22px;
+  background: var(--btn-solid-bg);
+  color: var(--btn-solid-text);
   text-decoration: none;
   border-radius: 50px;
   width: fit-content;
-  transition: 0.3s;
+  transition: 0.25s ease;
   border: 1px solid transparent;
   font-size: var(--font-size-body-xs);
   font-weight: var(--font-weight-semibold);
   justify-content: center;
 }
+
 .check-app-btn:hover {
-  background: #e0e0e0;
+  background: var(--btn-solid-hover);
 }
 
 .github-btn {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px 24px;
-  background: rgba(255, 255, 255, 0.05);
-  color: #fff;
+  gap: 10px;
+  padding: 13px 22px;
+  background: var(--bg-card);
+  color: var(--text-primary);
   text-decoration: none;
   border-radius: 50px;
   width: fit-content;
-  transition: 0.3s;
-  border: 1px solid #333;
+  transition: 0.25s ease;
+  border: 1px solid var(--border-card);
   font-size: var(--font-size-body-xs);
   font-weight: var(--font-weight-semibold);
   justify-content: center;
 }
 
-@media (max-width: 768px) {
-  .github-btn {
-    padding: 12px 20px;
-    font-size: 12px;
-    gap: 8px;
-    text-align: center;
-  }
-
-  .check-app-btn {
-    padding: 12px 20px;
-    font-size: 12px;
-    gap: 8px;
-    text-align: center;
-  }
-}
-
 .github-btn:hover {
-  background: #333;
-  border-color: #555;
+  background: var(--bg-card-hover);
+  border-color: var(--border-hover);
 }
 
-/* Transitions */
 .modal-fade-up-enter-active {
-  transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .modal-fade-up-leave-active {
-  transition: all 0.4s ease;
+  transition: all 0.35s ease;
 }
 .modal-fade-up-enter-from {
   opacity: 0;
-  transform: translateY(40px) scale(0.98);
+  transform: translateY(32px) scale(0.98);
 }
 .modal-fade-up-enter-to {
   opacity: 1;
@@ -359,13 +411,16 @@ const emit = defineEmits(["close"]);
 @media (max-width: 900px) {
   .resource-content-grid {
     grid-template-columns: 1fr;
-    gap: 25px;
+    gap: 24px;
   }
   .modal-card-frame {
     top: 10px;
     left: 10px;
     right: 10px;
     bottom: 10px;
+  }
+  .modal-scroll-content {
+    padding: 84px 16px 32px 16px;
   }
 }
 </style>

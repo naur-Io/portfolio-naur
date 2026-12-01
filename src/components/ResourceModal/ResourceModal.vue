@@ -1,11 +1,20 @@
 <script setup>
-import { resourcesData } from "../../utils/resourcesData";
+import { computed } from "vue";
+import { useI18n } from "vue-i18n";
+import { getResourcesData } from "../../utils/resourcesData";
+import UpdateBadge from "../UpdateBadge/UpdateBadge.vue";
 
 defineProps({
   isOpen: Boolean,
 });
 
 const emit = defineEmits(["close", "open-resource"]);
+const { locale } = useI18n();
+
+const resourcesList = computed(() => {
+  void locale.value;
+  return getResourcesData();
+});
 </script>
 
 <template>
@@ -13,15 +22,21 @@ const emit = defineEmits(["close", "open-resource"]);
     <div v-if="isOpen" class="modal-wrapper-fixed">
       <div class="modal-backdrop-bg" @click="emit('close')"></div>
 
-      <div class="modal-card-frame">
-        <button class="close-btn" @click="emit('close')">
+      <div class="modal-card-frame" role="dialog" aria-modal="true">
+        <button
+          type="button"
+          class="close-btn"
+          aria-label="Close projects modal"
+          @click="emit('close')"
+        >
           <svg
-            width="24"
-            height="24"
+            width="22"
+            height="22"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
             stroke-width="2"
+            aria-hidden="true"
           >
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -30,34 +45,48 @@ const emit = defineEmits(["close", "open-resource"]);
 
         <div class="modal-scroll-content">
           <div class="modal-header">
-            <h2>{{ $t("resourceModal.title") }}</h2>
+            <div class="header-title-row">
+              <h2>{{ $t("resourceModal.title") }}</h2>
+              <UpdateBadge variant="inline" />
+            </div>
             <span>{{ $t("resourceModal.subtitle") }}</span>
           </div>
 
-          <div class="blog-grid-container">
-            <div
-              class="blog-card interactive-card"
-              v-for="resource in resourcesData"
+          <div class="projects-grid">
+            <article
+              class="project-item-card interactive-card"
+              v-for="resource in resourcesList"
               :key="resource.id"
               @click="emit('open-resource', resource)"
             >
-              <div class="blog-thumb">
+              <div class="project-thumb">
                 <img :src="resource.image" :alt="resource.title" />
+                <UpdateBadge
+                  v-if="resource.isNew"
+                  variant="overlay"
+                  labelKey="badge.new"
+                />
+                <UpdateBadge
+                  v-else-if="resource.isUpdated"
+                  variant="overlay"
+                  labelKey="badge.updated"
+                />
               </div>
-              <div class="blog-content">
-                <span class="blog-price">{{ resource.price }}</span>
-                <span class="blog-price">{{ resource.area }}</span>
+
+              <div class="project-content">
+                <div class="project-tags-row">
+                  <span class="project-chip">{{ resource.price }}</span>
+                  <span class="project-chip">{{ resource.area }}</span>
+                </div>
+
                 <h3>{{ resource.title }}</h3>
                 <p>{{ resource.subtitle }}</p>
-                <a
-                  href="#"
-                  class="read-more"
-                  @click.prevent="emit('open-resource', resource)"
-                >
-                  {{ $t("resourceModal.learnMore") }} <span>→</span>
-                </a>
+
+                <span class="read-more">
+                  {{ $t("resourceModal.learnMore") }} <span aria-hidden="true">→</span>
+                </span>
               </div>
-            </div>
+            </article>
           </div>
         </div>
       </div>
@@ -81,11 +110,9 @@ const emit = defineEmits(["close", "open-resource"]);
 
 .modal-backdrop-bg {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: #000;
+  inset: 0;
+  background-color: var(--modal-backdrop);
+  backdrop-filter: blur(4px);
 }
 
 .modal-card-frame {
@@ -94,19 +121,20 @@ const emit = defineEmits(["close", "open-resource"]);
   bottom: 20px;
   left: 20px;
   right: 20px;
-  background-color: #090909;
-  border: 1px solid #333;
+  background-color: var(--bg-page);
+  border: 1px solid var(--border-card);
   border-radius: 32px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  box-shadow: var(--shadow-soft);
 }
 
 .modal-scroll-content {
   width: 100%;
   height: 100%;
   overflow-y: auto;
-  padding: 90px 40px 40px 40px;
+  padding: 90px 32px 40px 32px;
   box-sizing: border-box;
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -117,16 +145,26 @@ const emit = defineEmits(["close", "open-resource"]);
 }
 
 .modal-header {
-  max-width: 900px;
-  margin: 0 auto 30px;
+  max-width: 980px;
+  margin: 0 auto 32px;
 }
+
+.header-title-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
 .modal-header h2 {
-  color: #fff;
+  color: var(--text-primary);
   margin: 0;
   font-size: var(--font-size-title-xl);
+  font-weight: var(--font-weight-medium);
 }
+
 .modal-header span {
-  color: #666;
+  color: var(--text-muted);
   display: block;
   margin-top: 8px;
   font-size: var(--font-size-body-sm);
@@ -137,9 +175,9 @@ const emit = defineEmits(["close", "open-resource"]);
   top: 24px;
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid #333;
-  color: #fff;
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  color: var(--text-primary);
   width: 44px;
   height: 44px;
   border-radius: 50%;
@@ -149,129 +187,132 @@ const emit = defineEmits(["close", "open-resource"]);
   justify-content: center;
   transition: 0.3s cubic-bezier(0.25, 1, 0.5, 1);
   z-index: 50;
-  backdrop-filter: blur(4px);
+  backdrop-filter: blur(6px);
 }
+
 .close-btn:hover {
-  background: #fff;
-  color: #000;
+  background: var(--btn-solid-bg);
+  color: var(--btn-solid-text);
   transform: translateX(-50%) rotate(90deg);
 }
 
-.blog-grid-container {
-  max-width: 1000px;
+.projects-grid {
+  max-width: 980px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: repeat(4, 1fr); /* ← 4 COLUNAS FIXAS */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
   padding-bottom: 40px;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-
 }
 
-.blog-card {
-  background-color: #111;
-  border: 1px solid #222;
-  border-radius: 20px;
+.project-item-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: 24px;
   overflow: hidden;
   transition:
-    transform 0.3s ease,
-    border-color 0.3s ease;
+    transform 0.25s ease,
+    border-color 0.25s ease,
+    background-color 0.25s ease;
   display: flex;
   flex-direction: column;
   cursor: pointer;
-  width: 450px;
 }
 
-.blog-card:hover {
+.project-item-card:hover {
   transform: translateY(-4px);
-  border-color: #444;
+  border-color: var(--border-hover);
+  background-color: var(--bg-card-hover);
 }
 
-.blog-thumb {
+.project-thumb {
   width: 100%;
-  height: 160px;
+  height: 196px;
   overflow: hidden;
+  position: relative;
+  background-color: #111111;
 }
 
-.blog-thumb img {
+.project-thumb img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   transition: transform 0.5s ease;
 }
 
-.blog-card:hover .blog-thumb img {
-  transform: scale(1.05);
+.project-item-card:hover .project-thumb img {
+  transform: scale(1.04);
 }
 
-.blog-content {
-  padding: 20px;
+.project-content {
+  padding: 22px;
   display: flex;
   flex-direction: column;
   flex: 1;
 }
 
-.blog-price {
-  color: #fff;
-  background: #333;
-  padding: 4px 8px;
-  border-radius: 4px;
-  display: inline-block;
-  margin-bottom: 8px;
-  width: fit-content;
-  font-size: var(--font-size-body-micro);
-  font-weight: var(--font-weight-bold);
+.project-tags-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
 }
 
-.blog-content h3 {
-  color: #fff;
-  margin: 0 0 10px 0;
-  line-height: 1.4;
+.project-chip {
+  color: var(--text-secondary);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  padding: 4px 9px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.project-content h3 {
+  color: var(--text-primary);
+  margin: 0 0 8px 0;
+  line-height: 1.35;
   font-size: var(--font-size-title-sm);
   font-weight: var(--font-weight-semibold);
 }
 
-.blog-content p {
-  color: #aaa;
-  line-height: 1.6;
+.project-content p {
+  color: var(--text-secondary);
+  line-height: 1.55;
   margin: 0 0 20px 0;
   flex: 1;
   font-size: var(--font-size-body-sm);
 }
 
 .read-more {
-  color: #fff;
-  text-decoration: none;
+  color: var(--text-primary);
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  transition: gap 0.2s ease;
+  gap: 8px;
+  transition: gap 0.2s ease, border-color 0.2s ease;
   font-size: var(--font-size-body-xs);
   font-weight: var(--font-weight-semibold);
-  padding: 10px;
+  padding: 9px 16px;
   border-radius: 32px;
   width: fit-content;
-  background-color: rgba(255, 255, 255, 0.08);
-  border: 1px solid #333;
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-card);
 }
 
-.read-more:hover {
-  gap: 10px;
-  color: #ccc;
+.project-item-card:hover .read-more {
+  gap: 12px;
+  border-color: var(--border-hover);
 }
 
-/* Transitions */
 .modal-fade-up-enter-active {
-  transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .modal-fade-up-leave-active {
-  transition: all 0.4s ease;
+  transition: all 0.35s ease;
 }
 .modal-fade-up-enter-from {
   opacity: 0;
-  transform: translateY(40px) scale(0.98);
+  transform: translateY(32px) scale(0.98);
 }
 .modal-fade-up-enter-to {
   opacity: 1;
@@ -287,7 +328,7 @@ const emit = defineEmits(["close", "open-resource"]);
 }
 
 @media (max-width: 900px) {
-  .blog-grid-container {
+  .projects-grid {
     grid-template-columns: 1fr;
   }
   .modal-card-frame {
@@ -295,6 +336,9 @@ const emit = defineEmits(["close", "open-resource"]);
     left: 10px;
     right: 10px;
     bottom: 10px;
+  }
+  .modal-scroll-content {
+    padding: 84px 16px 32px 16px;
   }
 }
 </style>
