@@ -59,7 +59,10 @@ const resourcesList = computed(() => {
               :key="resource.id"
               @click="emit('open-resource', resource)"
             >
-              <div class="project-thumb">
+              <div
+                class="project-thumb"
+                :class="{ 'project-thumb--contain': resource.imageContain }"
+              >
                 <img :src="resource.image" :alt="resource.title" />
                 <UpdateBadge
                   v-if="resource.isNew"
@@ -238,6 +241,15 @@ const resourcesList = computed(() => {
   height: 100%;
   object-fit: cover;
   transition: transform 0.5s ease;
+}
+
+.project-thumb--contain {
+  background-color: #ffffff;
+  padding: 12px;
+}
+
+.project-thumb--contain img {
+  object-fit: contain;
 }
 
 .project-item-card:hover .project-thumb img {

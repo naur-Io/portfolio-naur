@@ -66,7 +66,10 @@ const emit = defineEmits(["close"]);
 
             <div class="resource-content-grid">
               <div class="resource-col-left">
-                <div class="resource-image-container">
+                <div
+                  class="resource-image-container"
+                  :class="{ 'resource-image-container--contain': resource.imageContain }"
+                >
                   <img :src="resource.image" :alt="resource.title" />
                 </div>
 
@@ -317,6 +320,15 @@ const emit = defineEmits(["close"]);
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.resource-image-container--contain {
+  background-color: #ffffff;
+  padding: 18px;
+}
+
+.resource-image-container--contain img {
+  object-fit: contain;
 }
 
 .resource-actions {

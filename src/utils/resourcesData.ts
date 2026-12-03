@@ -1,7 +1,7 @@
 import carolPrintShopImg from "../assets/projects-assets/carol-print.gif";
 import carolSportsImg from "../assets/projects-assets/carol-sports.gif";
 import cantoAlegre from "../assets/projects-assets/canto-alegre.png";
-import buscrapingImg from "../assets/projects-assets/buscraping-preview.svg";
+import buscrapingLogo from "../assets/projects-assets/buscraping-logo.png";
 import cyclePreviewImg from "../assets/projects-assets/cycle-preview.svg";
 import { i18n } from "../i18n";
 
@@ -12,6 +12,51 @@ export const getResourcesData = () => {
   return [
     {
       id: 1,
+      isNew: true,
+      title: isPt
+        ? "BuScraping: Radar ID Jovem"
+        : "BuScraping: ID Jovem Ticket Radar",
+      subtitle: "Python / Concurrent Scraping / BFF APIs / GitHub Actions",
+      price: isPt ? "Projeto Código Aberto" : "Open Source Project",
+      area: "Python & Full Stack",
+      imageContain: true,
+      descriptionParagraphs: isPt
+        ? [
+            "Localizar passagens interestaduais com benefício do <strong>ID Jovem (100% gratuitas ou 50% de desconto)</strong> nos buscadores tradicionais é difícil porque os filtros comuns misturam categorias executivas inelegíveis e viações sem emissão online.",
+            "O <strong>BuScraping</strong> resolve esse problema em <strong>Python</strong> consultando diretamente os endpoints BFF com <strong>workers concorrentes</strong> e assinatura SHA-256, sem depender de navegadores pesados. Conta com catálogo geográfico cobrindo <strong>todas as 27 UFs do Brasil</strong>, filtrando exclusivamente <strong>ônibus convencionais elegíveis</strong>.",
+            "Os dados alimentam uma interface web interativa com <strong>mapa de localização, seletor de origem, calendário, paginação</strong>, temas claro e escuro e exportação rápida para WhatsApp, com atualização contínua via <strong>GitHub Actions</strong> e servidor híbrido.",
+          ]
+        : [
+            "Finding interstate bus tickets eligible for Brazil's <strong>ID Jovem benefit (100% free or 50% discount)</strong> on standard portals is frustrating because default filters mix ineligible luxury classes and carriers without online benefit checkout.",
+            "<strong>BuScraping</strong> solves this in <strong>Python</strong> by querying BFF endpoints directly with <strong>concurrent workers</strong> and SHA-256 request signing, with zero headless browser overhead. It includes a geographic catalog spanning <strong>all 27 Brazilian states (UFs)</strong> and isolates strictly eligible <strong>conventional buses</strong>.",
+            "Collected data powers an interactive web dashboard featuring a <strong>route map, origin picker, calendar, pagination</strong>, light and dark themes, and one-click WhatsApp trip summaries, backed by a hybrid server and scheduled <strong>GitHub Actions</strong>.",
+          ],
+      features: isPt
+        ? [
+            "Scanner concorrente em <strong>Python</strong> direto nas APIs JSON mapeando vagas <strong>100% gratuitas e 50% de desconto</strong>",
+            "Catálogo geográfico das <strong>27 UFs</strong> com seletor de origem, <strong>mapa interativo, calendário e paginação</strong>",
+            "Filtragem automática apenas de <strong>ônibus convencionais</strong> com emissão online habilitada",
+            "Servidor híbrido, atualização contínua via <strong>GitHub Actions</strong> e resumo pronto para WhatsApp",
+          ]
+        : [
+            "Concurrent <strong>Python</strong> scanner querying JSON APIs directly for <strong>100% free and 50% discounted</strong> seats",
+            "Geographic catalog across <strong>all 27 Brazilian states</strong> with origin picker, <strong>interactive map, calendar, and pagination</strong>",
+            "Automated filtering isolating <strong>conventional buses</strong> with online benefit checkout enabled",
+            "Hybrid Python server, scheduled <strong>GitHub Actions</strong> updates, and formatted WhatsApp summaries",
+          ],
+      previewUrl: "https://naur-io.github.io/buscraping/",
+      getUrl: "https://github.com/naur-Io/buscraping",
+      image: buscrapingLogo,
+      techStack: [
+        "Python 3",
+        "ThreadPoolExecutor",
+        "REST / BFF APIs",
+        "HTML / CSS / JS",
+        "GitHub Actions",
+      ],
+    },
+    {
+      id: 2,
       isNew: true,
       title: isPt
         ? "Cycle Preview: Automação de Planos de Teste"
@@ -56,53 +101,6 @@ export const getResourcesData = () => {
         "CLI (.bat)",
         "HTML Reports",
         "Audit Logs",
-      ],
-    },
-    {
-      id: 2,
-      isNew: true,
-      title: isPt
-        ? "BuScraping: Radar ID Jovem"
-        : "BuScraping: ID Jovem Ticket Radar",
-      subtitle: "Python / Concurrent Scraping / BFF APIs / GitHub Actions",
-      price: isPt ? "Automação & Web UI" : "Automation & Web UI",
-      area: "Python & Frontend",
-      privateNote: isPt
-        ? "Repositório privado de automação e monitoramento contínuo"
-        : "Private continuous monitoring & automation repository",
-      descriptionParagraphs: isPt
-        ? [
-            "Localizar passagens interestaduais com benefício do <strong>ID Jovem (100% gratuitas ou 50% de desconto)</strong> nos buscadores tradicionais é difícil porque os filtros comuns misturam categorias executivas inelegíveis e viações sem emissão online.",
-            "O <strong>BuScraping</strong> resolve esse problema em <strong>Python</strong> consultando diretamente os endpoints BFF com <strong>workers concorrentes</strong>, sem depender de navegadores pesados. Ele filtra exclusivamente <strong>ônibus convencionais elegíveis</strong> em <strong>17 rotas interestaduais</strong> saindo de Recife (PE) em uma janela de 60 dias.",
-            "Os dados alimentam automaticamente um <strong>painel web estático</strong> com tema claro e escuro, filtros por estado, viação e preço, mapa rápido de disponibilidade e resumos prontos para envio no WhatsApp via <strong>GitHub Actions</strong>.",
-          ]
-        : [
-            "Finding interstate bus tickets eligible for Brazil's <strong>ID Jovem benefit (100% free or 50% discount)</strong> on standard portals is frustrating because default filters mix ineligible luxury classes and carriers without online benefit checkout.",
-            "<strong>BuScraping</strong> solves this in <strong>Python</strong> by querying BFF endpoints directly with <strong>concurrent workers</strong> and zero headless browser overhead, isolating strictly eligible <strong>conventional buses across 17 interstate routes</strong> from Recife over a 60-day window.",
-            "Collected data automatically generates a <strong>static web dashboard</strong> with light and dark themes, state and carrier filters, seat availability counts, and one-click WhatsApp trip summaries powered by <strong>GitHub Actions</strong>.",
-          ],
-      features: isPt
-        ? [
-            "Scanner concorrente em <strong>Python</strong> direto nas APIs JSON mapeando vagas <strong>100% gratuitas e 50% de desconto</strong>",
-            "Filtragem automática apenas de <strong>ônibus convencionais</strong> com emissão online habilitada",
-            "Painel web interativo com busca por <strong>estado, cidade, data, viação</strong> e suporte a tema claro e escuro",
-            "Atualização programada via <strong>GitHub Actions</strong> e geração de resumo pronto para WhatsApp",
-          ]
-        : [
-            "Concurrent <strong>Python</strong> scanner querying JSON APIs directly for <strong>100% free and 50% discounted</strong> seats",
-            "Automated filtering isolating <strong>conventional buses</strong> with online benefit checkout enabled",
-            "Interactive web dashboard with <strong>state, city, date, carrier filters</strong>, and light/dark themes",
-            "Scheduled updates via <strong>GitHub Actions</strong> plus formatted WhatsApp trip summaries",
-          ],
-      previewUrl: "",
-      getUrl: "",
-      image: buscrapingImg,
-      techStack: [
-        "Python 3",
-        "ThreadPoolExecutor",
-        "REST / BFF APIs",
-        "HTML / CSS / JS",
-        "GitHub Actions",
       ],
     },
     {
